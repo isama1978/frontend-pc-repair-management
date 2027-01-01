@@ -17,6 +17,7 @@ import type { LoginRequest } from "../types";
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../../../config/environment';
+import { SlowServerNotice } from '../../../components/Feedback/SlowServerNotice';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useErrorMessage } from '../../../config/useErrorMessage';
 
@@ -74,6 +75,7 @@ export const LoginForm: React.FC = () => {
           {t.subtitle}
         </Typography>
 
+        <SlowServerNotice />
         {sessionExpired && !error && (
           <Alert severity="info" sx={{ mb: 2 }}>
             {t.sessionExpired}

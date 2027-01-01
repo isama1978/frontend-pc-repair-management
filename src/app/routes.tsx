@@ -2,9 +2,11 @@ import { createBrowserRouter, Navigate, type RouteObject } from "react-router-do
 import { LoginForm } from "../features/auth/components/LoginForm";
 import { NotFoundPage } from "../components/Feedback/NotFoundPage";
 import { ProtectedRoute } from "../components/Layouts/ProtectedRoute";
+import { RequireRole } from "../components/Layouts/RequireRole";
 import { DashboardLayout } from "../components/Layouts/DashboardLayout";
 import { OrdersPage } from "../features/work-orders/pages/OrdersPage";
 import { OrderDetailsPage } from "../features/work-orders/pages/OrderDetailsPage";
+import { UsersPage } from "../features/users/pages/UsersPage";
 
 export const routes: RouteObject[] = [
   {
@@ -30,6 +32,10 @@ export const routes: RouteObject[] = [
             // PASO 4: Ruta paramétrica dedicada para la hidratación atómica de la orden
             path: "orders/:id",
             element: <OrderDetailsPage />,
+          },
+          {
+            element: <RequireRole role="ADMIN" />,
+            children: [{ path: "users", element: <UsersPage /> }],
           },
         ],
       },

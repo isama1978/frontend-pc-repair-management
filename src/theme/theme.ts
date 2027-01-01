@@ -147,6 +147,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme }) => ({
           minHeight: 44,
+          // MUI quita el alto mínimo desde este ancho, pero una tablet también es táctil.
+          [theme.breakpoints.up('sm')]: { minHeight: 44 },
           '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': {
             backgroundColor: theme.vars.palette.brand.selected,
           },

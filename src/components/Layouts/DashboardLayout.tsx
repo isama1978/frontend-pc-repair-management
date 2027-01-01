@@ -1,79 +1,24 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { AppBar, Box, Button, Container, IconButton, Toolbar, Typography } from '@mui/material';
-import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
-import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
-import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { Outlet } from 'react-router-dom';
+import { AppBar, Box, Container, Toolbar, Typography } from '@mui/material';
 import { APP_NAME } from '../../config/environment';
-import { logout } from '../../features/auth/slice/authSlice';
-import { useTranslation } from '../../i18n/useTranslation';
-import { useThemeContext } from '../../theme/ThemeContext';
-import { LanguageSelector } from './LanguageSelector';
+import { Notifier } from '../Feedback/Notifier';
+import { SlowServerNotice } from '../Feedback/SlowServerNotice';
+import { MainNav } from './MainNav';
+import { UserMenu } from './UserMenu';
 
-/** Provisorio: HT-06 reúne las opciones en un menú del usuario. */
+const PAGE_WIDTH = { width: '100%', maxWidth: 1440, mx: 'auto', px: { xs: 2.5, md: 8 } } as const;
+
+/** Marco de las pantallas con sesión: barra superior, avisos y contenido. */
 export function DashboardLayout() {
-  const dispatch = useAppDispatch();
-  const { resolvedMode, toggleMode } = useThemeContext();
-  const user = useAppSelector((state) => state.auth.user);
-  const t = useTranslation('dashboard');
-  const { roles } = useTranslation('users');
-
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <AppBar sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Toolbar
-          disableGutters
-          sx={{
-            flexWrap: 'wrap',
-            columnGap: 2,
-            width: '100%',
-            maxWidth: 1440,
-            mx: 'auto',
-            px: { xs: 2.5, md: 8 },
-            py: 1,
-          }}
-        >
+        <Toolbar disableGutters sx={PAGE_WIDTH}>
           <Typography variant="h4" component="span" sx={{ color: 'brand.accent' }}>
             {APP_NAME}
           </Typography>
-          <Button
-            component={NavLink}
-            to="/orders"
-            sx={{
-              color: 'text.secondary',
-              borderBottom: 1,
-              borderColor: 'transparent',
-              '&.active': { color: 'text.primary', borderColor: 'brand.accent' },
-            }}
-          >
-            {t.orders}
-          </Button>
-
-          {user && (
-            <Typography
-              variant="body2"
-              color="textSecondary"
-              // En celular pasa a la última línea, para que los botones queden junto al nombre.
-              sx={{ order: { xs: 1, md: 0 }, width: { xs: '100%', md: 'auto' }, ml: { md: 'auto' } }}
-            >
-              {user.fullName} · {roles[user.role]}
-            </Typography>
-          )}
-          <Box sx={{ display: 'flex', alignItems: 'center', ml: { xs: 'auto', md: 0 } }}>
-            <LanguageSelector />
-            <IconButton
-              color="inherit"
-              onClick={toggleMode}
-              aria-label={resolvedMode === 'dark' ? t.useLightMode : t.useDarkMode}
-            >
-              {resolvedMode === 'dark' ? (
-                <LightModeOutlined fontSize="small" />
-              ) : (
-                <DarkModeOutlined fontSize="small" />
-              )}
-            </IconButton>
-            {/* Sin sesión, ProtectedRoute lleva al ingreso. */}
-            <Button onClick={() => dispatch(logout())}>{t.logout}</Button>
-          </Box>
+          <MainNav />
+          <UserMenu />
         </Toolbar>
       </AppBar>
 
@@ -81,10 +26,12 @@ export function DashboardLayout() {
         component="main"
         disableGutters
         maxWidth={false}
-        sx={{ maxWidth: 1440, px: { xs: 2.5, md: 8 }, py: 5, flexGrow: 1 }}
+        sx={{ ...PAGE_WIDTH, py: 5, flexGrow: 1 }}
       >
+        <SlowServerNotice />
         <Outlet />
       </Container>
+      <Notifier />
     </Box>
   );
 }

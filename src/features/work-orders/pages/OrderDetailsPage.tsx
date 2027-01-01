@@ -1,9 +1,7 @@
-import React from 'react';
 import { useParams } from 'react-router-dom';
 import {
   Alert,
   Box,
-  Button,
   Divider,
   Grid,
   IconButton,
@@ -18,6 +16,8 @@ import {
 } from '@mui/material';
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 import { useAppSelector } from '../../../app/hooks';
+import { DataState, type QueryState } from '../../../components/Feedback/DataState';
+import { useNotify } from '../../../components/Feedback/useNotify';
 import { useErrorMessage } from '../../../config/useErrorMessage';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useFormat } from '../../../utils/useFormat';
@@ -30,40 +30,43 @@ import { AddPartForm } from '../components/AddPartForm';
 import { ChangeStatusForm } from '../components/ChangeStatusForm';
 import { OrderProgress } from '../components/OrderProgress';
 import { canChangeParts, canModifyOrder, NEXT_STATUSES } from '../domain/orderRules';
+import type { OrderDetail, OrderHistoryEntry } from '../types';
 
 /**
  * Versión provisoria: usa el contrato real, pero todavía no el diseño aprobado.
  * Editar, entregar y cancelar se agregan en HU-13, HU-16 y HU-17.
  */
-export const OrderDetailsPage: React.FC = () => {
+export function OrderDetailsPage() {
   const { id = '' } = useParams<{ id: string }>();
+  const order = useGetOrderQuery(id);
+  // Se pide junto con la orden, sin esperarla.
+  const history = useGetOrderHistoryQuery(id);
+
+  return (
+    <DataState query={order}>
+      {(data) => <OrderDetails order={data} history={history} />}
+    </DataState>
+  );
+}
+
+interface OrderDetailsProps {
+  order: OrderDetail;
+  history: QueryState<OrderHistoryEntry[]>;
+}
+
+function OrderDetails({ order, history }: OrderDetailsProps) {
   const user = useAppSelector((state) => state.auth.user);
   const t = useTranslation('orders');
   const common = useTranslation('common');
   const format = useFormat();
   const errorMessage = useErrorMessage();
-
-  const { data: order, error, refetch } = useGetOrderQuery(id);
-  const history = useGetOrderHistoryQuery(id);
+  const notify = useNotify();
   const [removePart, removal] = useRemoveOrderPartMutation();
 
-  if (error) {
-    return (
-      <Alert
-        severity="error"
-        action={
-          <Button color="inherit" onClick={() => void refetch()}>
-            {common.retry}
-          </Button>
-        }
-      >
-        {errorMessage(error)}
-      </Alert>
-    );
-  }
-  if (!order) {
-    return <Typography sx={{ p: 3 }}>{t.loading}</Typography>;
-  }
+  const onRemovePart = async (orderPartId: string) => {
+    const result = await removePart({ id: order.id, orderPartId });
+    if (!result.error) notify(t.partRemoved);
+  };
 
   const canModify = canModifyOrder(user, order);
   const partsEnabled = canModify && canChangeParts(order.status);
@@ -152,7 +155,7 @@ export const OrderDetailsPage: React.FC = () => {
                             color="error"
                             aria-label={`${t.removePart}: ${part.partName ?? ''}`}
                             disabled={removal.isLoading}
-                            onClick={() => void removePart({ id: order.id, orderPartId: part.id })}
+                            onClick={() => void onRemovePart(part.id)}
                           >
                             <DeleteOutlined fontSize="small" />
                           </IconButton>
@@ -193,17 +196,20 @@ export const OrderDetailsPage: React.FC = () => {
           <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
             {t.historyTitle}
           </Typography>
-          {history.error && <Alert severity="error">{errorMessage(history.error)}</Alert>}
-          {history.data?.map((entry) => (
-            <Box key={entry.id} sx={{ mb: 2 }}>
-              <Typography variant="caption" color="textSecondary">
-                {format.dateTime(entry.createdAt)} · {t.status[entry.newStatus]}
-              </Typography>
-              <Typography variant="body2">{entry.notes}</Typography>
-            </Box>
-          ))}
+          <DataState query={history}>
+            {(entries) =>
+              entries.map((entry) => (
+                <Box key={entry.id} sx={{ mb: 2 }}>
+                  <Typography variant="caption" color="textSecondary">
+                    {format.dateTime(entry.createdAt)} · {t.status[entry.newStatus]}
+                  </Typography>
+                  <Typography variant="body2">{entry.notes}</Typography>
+                </Box>
+              ))
+            }
+          </DataState>
         </section>
       </Grid>
     </Grid>
   );
-};
+}

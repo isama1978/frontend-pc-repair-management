@@ -31,7 +31,6 @@ const es = {
   thActions: 'Acciones',
   noOrdersFound: 'No se encontraron órdenes que coincidan con los criterios.',
   viewDetailsBtn: 'Ver detalle',
-  loading: 'Cargando la orden…',
   orderDetailTitle: 'Orden',
   orderPartsTitle: 'Repuestos utilizados',
   client: 'Cliente',
@@ -59,6 +58,9 @@ const es = {
   statusNotes: 'Nota',
   invalidNotes: 'Escribí una nota de 5 caracteres o más.',
   changeStatusBtn: 'Guardar estado',
+  statusSaved: 'Estado actualizado.',
+  partAdded: 'Repuesto agregado.',
+  partRemoved: 'Repuesto quitado. Volvió al stock.',
   historyTitle: 'Historial',
 };
 
@@ -92,7 +94,6 @@ const en: typeof es = {
   thActions: 'Actions',
   noOrdersFound: 'No orders found matching the criteria.',
   viewDetailsBtn: 'View details',
-  loading: 'Loading order…',
   orderDetailTitle: 'Order',
   orderPartsTitle: 'Used parts',
   client: 'Client',
@@ -120,6 +121,9 @@ const en: typeof es = {
   statusNotes: 'Note',
   invalidNotes: 'Write a note of 5 characters or more.',
   changeStatusBtn: 'Save status',
+  statusSaved: 'Status updated.',
+  partAdded: 'Part added.',
+  partRemoved: 'Part removed. It is back in stock.',
   historyTitle: 'History',
 };
 

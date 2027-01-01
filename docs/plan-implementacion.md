@@ -204,12 +204,12 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 #### HT-06 · Marco y piezas comunes — M
 
-- [ ] La barra superior tiene el nombre de la app (`APP_NAME`), la navegación como enlaces y el menú del usuario. "Usuarios" aparece solo para ADMIN.
-- [ ] Un control de rol protege `/users`: un TECH que escribe la dirección ve que no tiene permiso.
-- [ ] `DataState` resuelve igual en todas partes la carga (`Skeleton`), el error con "Reintentar" y la falta de resultados.
-- [ ] Si un pedido demora más de 3 s, avisa que el servidor puede estar arrancando.
-- [ ] Están `PageHeader`, `Pagination` ("1 a 20 de 128"), `ConfirmDialog` y los avisos breves.
-- [ ] La navegación se adapta a los cinco anchos de la [definición de terminado](#8-definición-de-terminado): en pantallas angostas pasa a un menú.
+- [x] La barra superior tiene el nombre de la app (`APP_NAME`), la navegación como enlaces y el menú del usuario. "Usuarios" aparece solo para ADMIN.
+- [x] Un control de rol protege `/users`: un TECH que escribe la dirección ve que no tiene permiso.
+- [x] `DataState` resuelve igual en todas partes la carga (`Skeleton`), el error con "Reintentar" y la falta de resultados.
+- [x] Si un pedido demora más de 3 s, avisa que el servidor puede estar arrancando.
+- [x] Están `PageHeader`, `Pagination` ("1 a 20 de 128"), `ConfirmDialog` y los avisos breves.
+- [x] La navegación se adapta a los cinco anchos de la [definición de terminado](#8-definición-de-terminado): en pantallas angostas pasa a un menú.
 
 ### H1 · Sesión y consulta
 
@@ -502,7 +502,7 @@ Una historia está terminada cuando:
 |---|---|
 | La demo se suspende y el primer pedido puede demorar cerca de un minuto | Espera de 90 s, aviso a los 3 s y `/health` en el ingreso |
 | Cada envío a `main` se publica | Ramas, pull requests y controles obligatorios desde HT-01 |
-| Entre H0 y H2 el sitio publicado queda incompleto | Las secciones sin construir no aparecen en la navegación |
+| Entre H0 y H2 el sitio publicado queda incompleto | Las secciones sin construir no aparecen en la navegación. La excepción es "Usuarios", que solo ve un ADMIN y avisa que está en construcción: sirve para probar el control de rol |
 | El detalle de una orden reúne siete historias | Reglas en `domain/` y cada acción en su propio diálogo |
 | El token queda en `localStorage`, expuesto si hubiera un script malicioso | Se acepta en el MVP: la API no usa cookies. No se usa HTML sin sanear ni scripts externos |
 | La API cambia durante el desarrollo | Comparar los tipos con `/docs/json` al empezar cada hito |
@@ -526,8 +526,7 @@ Una historia está terminada cuando:
 |---|---|---|
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
-| H0 · Base | HT-02, HT-03 y HT-05 | Hecho |
-| H0 · Base | HT-06 | Pendiente |
+| H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |

@@ -1,7 +1,12 @@
 const es = {
   retry: 'Reintentar',
   noData: 'Sin datos',
-  rangeOf: 'de',
+  loading: 'Cargando…',
+  slowServer: 'El servidor está demorando. Si estaba inactivo, puede tardar cerca de un minuto en arrancar.',
+  goHome: 'Ir al inicio',
+  goBack: 'Volver',
+  pagination: 'Páginas',
+  range: (from: number, to: number, total: number) => `${from} a ${to} de ${total}`,
   previousPage: 'Página anterior',
   nextPage: 'Página siguiente',
 };
@@ -9,7 +14,12 @@ const es = {
 const en: typeof es = {
   retry: 'Retry',
   noData: 'No data',
-  rangeOf: 'of',
+  loading: 'Loading…',
+  slowServer: 'The server is taking a while. If it was idle, it can take about a minute to start.',
+  goHome: 'Go to home',
+  goBack: 'Go back',
+  pagination: 'Pages',
+  range: (from, to, total) => `${from} to ${to} of ${total}`,
   previousPage: 'Previous page',
   nextPage: 'Next page',
 };
