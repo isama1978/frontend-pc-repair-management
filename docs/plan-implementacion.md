@@ -173,7 +173,7 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 #### HT-02 · Rutas que funcionan en GitHub Pages — S
 
 - [ ] El router usa `import.meta.env.BASE_URL` como `basename`.
-- [ ] El build genera `404.html` a partir de `index.html`.
+- [x] El pipeline genera `404.html` a partir de `index.html`.
 - [ ] En el sitio publicado, recargar `/orders` o abrir un enlace directo muestra la app.
 - [ ] Una ruta inexistente muestra "No encontrado" en lugar de redirigir en silencio.
 
@@ -488,7 +488,7 @@ Son historias candidatas, sin detallar: se completan al cerrar el MVP, según lo
 Una historia está terminada cuando:
 
 1. Cumple sus criterios, con tests de las reglas del negocio y del flujo principal, incluido al menos un error de la API.
-2. Pasan `npm run lint`, `npm run test` y `npm run build`.
+2. Pasan `npm run lint`, `npm run test`, `npm run build` y `npm run size`.
 3. Resuelve carga, error, sin resultados y falta de permisos.
 4. Es responsive: se revisó en claro y en oscuro a 360, 390, 768, 1024 y 1440 px. Nada se corta, la página no se desplaza en horizontal, no falta ninguna función en celular y las zonas táctiles miden 44 px o más.
 5. Se puede usar con teclado, y los campos e íconos tienen nombre accesible.
@@ -517,12 +517,14 @@ Una historia está terminada cuando:
 | **Nombre de la app** | "P.C.R.M" (Personal Computer Repair Manager), provisorio. Está en `APP_NAME`, `index.html` y el README, para cambiarlo fácil |
 | **Responsive** | En toda la app, como condición para terminar cada historia |
 | **Cuentas de demostración** | El seed ya creó en producción una cuenta ADMIN y dos TECH (sección 5 de la guía). Para mostrar el proyecto conviene compartir **solo una TECH**: una cuenta ADMIN pública permitiría cambiar contraseñas y desactivar usuarios. Las contraseñas no se escriben en el repositorio |
+| **Pipeline** | El de [pipeline-para-ia.md](pipeline-para-ia.md). El JavaScript puede pesar hasta 350 kB con gzip: un 20 % más que los 289 kB medidos el 01/01/2027. Conviene bajarlo cuando las páginas carguen con `lazy` |
 
 ## 11. Seguimiento
 
 | Hito | Historias | Estado |
 |---|---|---|
 | H0 · Base | HT-01 y HT-04 | Hecho |
+| H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05, HT-06 | Pendiente |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
