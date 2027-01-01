@@ -21,9 +21,14 @@ npm run dev
 npm run lint
 npm run test
 npm run build
+npm run size
 ```
 
-Cada pull request pasa estos controles. Lo que entra a `main` se publica en GitHub Pages.
+`size` mide el JavaScript que dejó `build` y falla si supera el límite de `package.json`.
+
+Cada pull request pasa estos controles y una revisión de las dependencias que agrega. Lo que entra a `main` se publica en GitHub Pages ([cómo funciona](docs/pipeline-para-ia.md)).
+
+`npm run build` usa el backend de `.env.production`, que es el de la demo.
 
 ## Documentación
 

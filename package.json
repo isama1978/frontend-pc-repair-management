@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node scripts/test.mjs"
+    "test": "node scripts/test.mjs",
+    "size": "size-limit"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@size-limit/file": "^14.3.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^24.12.3",
@@ -39,9 +41,18 @@
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "msw": "^2.15.0",
+    "size-limit": "^14.3.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",
     "vitest": "^4.1.9"
-  }
+  },
+  "size-limit": [
+    {
+      "name": "JavaScript",
+      "path": "dist/assets/*.js",
+      "limit": "350 kB",
+      "gzip": true
+    }
+  ]
 }
