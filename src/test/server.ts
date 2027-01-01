@@ -1,12 +1,14 @@
-import { HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { API_BASE_URL } from '../config/environment';
 import type { ApiErrorDetail } from '../services/apiError';
 
-/** Cada test agrega sus respuestas con `server.use(...)`. */
-export const server = setupServer();
-
 export const api = (path: string) => `${API_BASE_URL}${path}`;
+
+/** Cada test agrega sus respuestas con `server.use(...)`. El ingreso siempre llama a `/health`. */
+export const server = setupServer(
+  http.get(api('/health'), () => HttpResponse.json({ status: 'ok' })),
+);
 
 /** Responde un error con el formato del backend. */
 export const apiFailure = (

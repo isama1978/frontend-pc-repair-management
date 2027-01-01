@@ -4,6 +4,10 @@ import type { LoginRequest, LoginResponse } from '../types';
 
 const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    /** Responde apenas arranca el servidor, sin esperar a la base. */
+    getHealth: build.query<{ status: string }, void>({
+      query: () => ({ url: '/health' }),
+    }),
     login: build.mutation<LoginResponse, LoginRequest>({
       query: (data) => ({ url: '/auth/login', method: 'POST', data }),
       async onQueryStarted(_credentials, { dispatch, queryFulfilled }) {
@@ -18,4 +22,4 @@ const authApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useLoginMutation } = authApi;
+export const { useGetHealthQuery, useLoginMutation } = authApi;

@@ -1,15 +1,18 @@
-import React from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAppSelector } from '../../app/hooks';
+import { wantedState } from '../../features/auth/wantedPath';
 
-export const ProtectedRoute: React.FC = () => {
+/** Sin sesión, lleva al ingreso y recuerda la página para volver a ella. */
+export function ProtectedRoute() {
+  const location = useLocation();
   const isAuthenticated = useAppSelector((state) => state.auth.accessToken !== null);
+  const expired = useAppSelector((state) => state.auth.expired);
+  const [hadSession] = useState(isAuthenticated);
 
-  // Si no está autenticado, lo redirige al login de forma limpia
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+  if (isAuthenticated) return <Outlet />;
 
-  // Si está autenticado, renderiza las sub-rutas (páginas del sistema)
-  return <Outlet />;
-};
+  // Quien cierra su sesión no dejó nada pendiente: la próxima persona empieza en el inicio.
+  const signedOut = hadSession && !expired;
+  return <Navigate to="/login" replace state={signedOut ? null : wantedState(location)} />;
+}
