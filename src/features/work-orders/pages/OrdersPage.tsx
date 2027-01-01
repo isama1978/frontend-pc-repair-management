@@ -14,7 +14,13 @@ export function OrdersPage() {
   const orders = useGetOrdersQuery(query);
 
   const { filters, setView } = controls;
-  const hasFilters = !!(filters.status || filters.from || filters.to || filters.search);
+  const hasFilters = !!(
+    filters.technicianId ||
+    filters.status ||
+    filters.from ||
+    filters.to ||
+    filters.search
+  );
 
   /** Una lista vacía tiene varias causas, y cada una, su salida. */
   const emptyState = (total: number) => {

@@ -7,11 +7,18 @@ import { renderApp } from '../../../test/renderWithProviders';
 import { api, server } from '../../../test/server';
 
 const order = buildOrder();
+const formerTech: User = {
+  ...tech,
+  id: '0c9cc030-6618-4001-abda-38a931ee2300',
+  fullName: 'Diego Técnico',
+};
 let searches: string[];
+let usersSearches: string[];
 let response: { items: unknown[]; total: number };
 
 beforeEach(() => {
   searches = [];
+  usersSearches = [];
   response = { items: [order], total: 45 };
   server.use(
     http.get(api('/orders'), ({ request }) => {
@@ -22,6 +29,11 @@ beforeEach(() => {
         page: Number(searchParams.get('page')),
         limit: 20,
       });
+    }),
+    http.get(api('/users'), ({ request }) => {
+      usersSearches.push(new URL(request.url).search);
+      const items = [admin, { ...formerTech, isActive: false }, tech];
+      return HttpResponse.json({ items, total: 3, page: 1, limit: 100 });
     }),
     http.get(api('/orders/:id'), () => HttpResponse.json(order)),
     http.get(api('/orders/:id/history'), () => HttpResponse.json([])),
@@ -118,6 +130,55 @@ describe('filtros', () => {
     act(() => void router.navigate(-1));
     await screen.findByText('21 a 40 de 45');
     expect(url()).toBe('?status=LISTO&page=2');
+  });
+});
+
+describe('por técnico', () => {
+  const select = () => screen.getByRole('combobox', { name: 'Técnico' });
+
+  it('un administrador elige entre todos, también los desactivados y los administradores', async () => {
+    const { url } = await open('/orders?status=LISTO&page=2');
+    await waitFor(() => expect(usersSearches).toEqual(['?includeInactive=true&limit=100']));
+    fireEvent.mouseDown(select());
+    await screen.findByRole('option', { name: tech.fullName });
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Cualquiera',
+      'Ada Administradora',
+      'Diego Técnico (sin acceso)',
+      'Lucía Técnica',
+    ]);
+    fireEvent.click(screen.getByRole('option', { name: /Diego/ }));
+    await waitFor(() => expect(lastSearch().get('technicianId')).toBe(formerTech.id));
+    expect(lastSearch().get('status')).toBe('LISTO');
+    expect(lastSearch().get('page')).toBe('1');
+    expect(new URLSearchParams(url()).get('technicianId')).toBe(formerTech.id);
+  });
+
+  it('se recupera de la dirección, y "Mis órdenes" lo reemplaza', async () => {
+    const { url } = await open(`/orders?technicianId=${tech.id}`);
+    await waitFor(() => expect(select()).toHaveTextContent(tech.fullName));
+    expect(lastSearch().get('technicianId')).toBe(tech.id);
+    fireEvent.click(screen.getByRole('button', { name: 'Mis órdenes' }));
+    await waitFor(() => expect(lastSearch().get('technicianId')).toBe('me'));
+    expect(url()).toBe('?view=mine');
+    expect(select()).toHaveTextContent('Cualquiera');
+  });
+
+  it('un técnico no lo ve ni consulta los usuarios, aunque venga en la dirección', async () => {
+    await open(`/orders?view=all&technicianId=${formerTech.id}`, tech);
+    await screen.findByText('128');
+    expect(screen.queryByRole('combobox', { name: 'Técnico' })).not.toBeInTheDocument();
+    expect(searches).toEqual(['?page=1&limit=20']);
+    expect(usersSearches).toEqual([]);
+  });
+
+  it('si la lista falla, las órdenes se ven igual y al abrirla se reintenta', async () => {
+    server.use(http.get(api('/users'), () => new HttpResponse(null, { status: 500 }), { once: true }));
+    await open('/orders');
+    await screen.findByText(/No se pudo cargar la lista/);
+    expect(screen.getByText('128')).toBeInTheDocument();
+    fireEvent.mouseDown(select());
+    expect(await screen.findByRole('option', { name: tech.fullName })).toBeInTheDocument();
   });
 });
 
