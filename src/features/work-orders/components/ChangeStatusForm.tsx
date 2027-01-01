@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Alert, Box, Button, MenuItem, TextField, Typography } from '@mui/material';
+import { useNotify } from '../../../components/Feedback/useNotify';
 import { useErrorMessage } from '../../../config/useErrorMessage';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useChangeOrderStatusMutation } from '../api/workOrdersApi';
@@ -12,6 +13,7 @@ const MIN_NOTES = 5;
 export function ChangeStatusForm({ order }: { order: Order }) {
   const t = useTranslation('orders');
   const errorMessage = useErrorMessage();
+  const notify = useNotify();
   const [changeStatus, { isLoading, error }] = useChangeOrderStatusMutation();
 
   const options = NEXT_STATUSES[order.status];
@@ -20,12 +22,12 @@ export function ChangeStatusForm({ order }: { order: Order }) {
   const [submitted, setSubmitted] = useState(false);
   const notesInvalid = notes.trim().length < MIN_NOTES;
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
-    if (!notesInvalid) {
-      void changeStatus({ id: order.id, data: { status, notes: notes.trim() } });
-    }
+    if (notesInvalid) return;
+    const result = await changeStatus({ id: order.id, data: { status, notes: notes.trim() } });
+    if (!result.error) notify(t.statusSaved);
   };
 
   return (

@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Alert,
   Box,
   Button,
-  CircularProgress,
   Grid,
   MenuItem,
   Table,
@@ -12,7 +10,6 @@ import {
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
   TextField,
   ToggleButton,
@@ -20,7 +17,9 @@ import {
   Typography,
 } from "@mui/material";
 import { useAppSelector } from "../../../app/hooks";
-import { useErrorMessage } from "../../../config/useErrorMessage";
+import { DataState } from "../../../components/Feedback/DataState";
+import { PageHeader } from "../../../components/Page/PageHeader";
+import { Pagination } from "../../../components/Page/Pagination";
 import { useTranslation } from "../../../i18n/useTranslation";
 import { useFormat } from "../../../utils/useFormat";
 import { useGetOrdersQuery } from "../api/workOrdersApi";
@@ -33,9 +32,7 @@ const PAGE_SIZE = 20;
 export const OrdersPage: React.FC = () => {
   const navigate = useNavigate();
   const t = useTranslation("orders");
-  const common = useTranslation("common");
   const format = useFormat();
-  const errorMessage = useErrorMessage();
   const role = useAppSelector((state) => state.auth.user?.role);
 
   const [viewMode, setViewMode] = useState<"all" | "mine">(
@@ -47,7 +44,7 @@ export const OrdersPage: React.FC = () => {
   const [search, setSearch] = useState(draft);
   const [page, setPage] = useState(1);
 
-  const { data, error, isLoading, isFetching, refetch } = useGetOrdersQuery({
+  const query = useGetOrdersQuery({
     page,
     limit: PAGE_SIZE,
     technicianId: viewMode === "mine" ? "me" : undefined,
@@ -71,31 +68,21 @@ export const OrdersPage: React.FC = () => {
 
   return (
     <>
-      <Box
-        sx={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 4,
-          gap: 2,
-        }}
-      >
-        <Typography variant="h1">
-          {viewMode === "all" ? t.allOrdersTitle : t.myOrdersTitle}
-        </Typography>
-
-        <ToggleButtonGroup
-          exclusive
-          value={viewMode}
-          onChange={(_event, mode: "all" | "mine" | null) => {
-            if (mode) changeViewMode(mode);
-          }}
-        >
-          <ToggleButton value="all">{t.viewAllBtn}</ToggleButton>
-          <ToggleButton value="mine">{t.viewMineBtn}</ToggleButton>
-        </ToggleButtonGroup>
-      </Box>
+      <PageHeader
+        title={viewMode === "all" ? t.allOrdersTitle : t.myOrdersTitle}
+        actions={
+          <ToggleButtonGroup
+            exclusive
+            value={viewMode}
+            onChange={(_event, mode: "all" | "mine" | null) => {
+              if (mode) changeViewMode(mode);
+            }}
+          >
+            <ToggleButton value="all">{t.viewAllBtn}</ToggleButton>
+            <ToggleButton value="mine">{t.viewMineBtn}</ToggleButton>
+          </ToggleButtonGroup>
+        }
+      />
 
       <Box component="form" onSubmit={submitSearch} sx={{ mb: 5 }}>
         <Grid container spacing={3} sx={{ alignItems: "flex-end" }}>
@@ -151,117 +138,88 @@ export const OrdersPage: React.FC = () => {
         </Grid>
       </Box>
 
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 3 }}
-          action={
-            <Button color="inherit" onClick={() => void refetch()}>
-              {common.retry}
-            </Button>
-          }
-        >
-          {errorMessage(error)}
-        </Alert>
-      )}
-
-      {isLoading && (
-        <Box sx={{ display: "flex", justifyContent: "center", my: 5 }}>
-          <CircularProgress />
-        </Box>
-      )}
-
-      {data && !error && (
-        <>
-          <TableContainer
-            aria-busy={isFetching}
-            sx={{ opacity: isFetching ? 0.6 : 1 }}
-          >
-            <Table sx={{ minWidth: 960 }}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>{t.thFolio}</TableCell>
-                  <TableCell>{t.thEquipment}</TableCell>
-                  <TableCell>{t.thFailure}</TableCell>
-                  <TableCell>{t.thStatus}</TableCell>
-                  <TableCell align="right">{t.thTotal}</TableCell>
-                  <TableCell align="center">{t.thActions}</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data.items.length === 0 && (
+      <DataState
+        query={query}
+        isEmpty={(data) => data.items.length === 0}
+        empty={t.noOrdersFound}
+      >
+        {(data) => (
+          <>
+            <TableContainer
+              aria-busy={query.isFetching}
+              sx={{ opacity: query.isFetching ? 0.6 : 1 }}
+            >
+              <Table sx={{ minWidth: 960 }}>
+                <TableHead>
                   <TableRow>
-                    <TableCell colSpan={6} align="center" sx={{ py: 3 }}>
-                      {t.noOrdersFound}
-                    </TableCell>
+                    <TableCell>{t.thFolio}</TableCell>
+                    <TableCell>{t.thEquipment}</TableCell>
+                    <TableCell>{t.thFailure}</TableCell>
+                    <TableCell>{t.thStatus}</TableCell>
+                    <TableCell align="right">{t.thTotal}</TableCell>
+                    <TableCell align="center">{t.thActions}</TableCell>
                   </TableRow>
-                )}
-                {data.items.map((order) => (
-                  <TableRow key={order.id} hover>
-                    <TableCell component="th" scope="row">
-                      <Typography
-                        variant="folio"
-                        sx={{ color: "brand.accent" }}
-                      >
-                        {order.folio}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      {[order.equipmentType, order.brand, order.model]
-                        .filter(Boolean)
-                        .join(" ")}
-                      {order.serialNumber && (
+                </TableHead>
+                <TableBody>
+                  {data.items.map((order) => (
+                    <TableRow key={order.id} hover>
+                      <TableCell component="th" scope="row">
                         <Typography
-                          variant="caption"
-                          color="textSecondary"
-                          sx={{ display: "block" }}
+                          variant="folio"
+                          sx={{ color: "brand.accent" }}
                         >
-                          S/N: {order.serialNumber}
+                          {order.folio}
                         </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        maxWidth: 250,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {order.reportedFailure}
-                    </TableCell>
-                    <TableCell>
-                      <OrderStatusCell status={order.status} />
-                    </TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 600 }}>
-                      {format.money(order.totalAmount)}
-                    </TableCell>
-                    <TableCell align="center">
-                      <Button onClick={() => navigate(`/orders/${order.id}`)}>
-                        {t.viewDetailsBtn}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <TablePagination
-            component="div"
-            count={data.total}
-            page={page - 1}
-            rowsPerPage={PAGE_SIZE}
-            rowsPerPageOptions={[]}
-            onPageChange={(_event, zeroBasedPage) => setPage(zeroBasedPage + 1)}
-            labelDisplayedRows={({ from, to, count }) =>
-              `${from}–${to} ${common.rangeOf} ${count}`
-            }
-            getItemAriaLabel={(type) =>
-              type === "previous" ? common.previousPage : common.nextPage
-            }
-          />
-        </>
-      )}
+                      </TableCell>
+                      <TableCell>
+                        {[order.equipmentType, order.brand, order.model]
+                          .filter(Boolean)
+                          .join(" ")}
+                        {order.serialNumber && (
+                          <Typography
+                            variant="caption"
+                            color="textSecondary"
+                            sx={{ display: "block" }}
+                          >
+                            S/N: {order.serialNumber}
+                          </Typography>
+                        )}
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          maxWidth: 250,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {order.reportedFailure}
+                      </TableCell>
+                      <TableCell>
+                        <OrderStatusCell status={order.status} />
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600 }}>
+                        {format.money(order.totalAmount)}
+                      </TableCell>
+                      <TableCell align="center">
+                        <Button onClick={() => navigate(`/orders/${order.id}`)}>
+                          {t.viewDetailsBtn}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+            <Pagination
+              page={data.page}
+              limit={data.limit}
+              total={data.total}
+              onChange={setPage}
+            />
+          </>
+        )}
+      </DataState>
     </>
   );
 };

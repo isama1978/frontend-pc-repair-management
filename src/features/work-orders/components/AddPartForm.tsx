@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Grid, TextField } from '@mui/material';
 import * as z from 'zod';
+import { useNotify } from '../../../components/Feedback/useNotify';
 import { useErrorMessage } from '../../../config/useErrorMessage';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useAddOrderPartMutation } from '../api/workOrdersApi';
@@ -17,6 +18,7 @@ type PartFormValues = z.infer<typeof partSchema>;
 export function AddPartForm({ orderId }: { orderId: string }) {
   const t = useTranslation('orders');
   const errorMessage = useErrorMessage();
+  const notify = useNotify();
   const [addPart, { isLoading, error }] = useAddOrderPartMutation();
   const {
     register,
@@ -31,7 +33,9 @@ export function AddPartForm({ orderId }: { orderId: string }) {
   const onSubmit = async (data: PartFormValues) => {
     const result = await addPart({ id: orderId, data });
     // Si falla, se conserva lo escrito.
-    if (!result.error) reset();
+    if (result.error) return;
+    reset();
+    notify(t.partAdded);
   };
 
   return (
