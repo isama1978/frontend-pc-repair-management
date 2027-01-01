@@ -217,11 +217,11 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 **Como** persona del taller, **quiero** ingresar con mi email y contraseña **para** usar el sistema.
 
-- [ ] Los datos correctos llevan a las órdenes, o a la página que se quería abrir.
-- [ ] `INVALID_CREDENTIALS` muestra el mensaje en el formulario, sin aclarar qué dato falló.
-- [ ] `TOO_MANY_LOGIN_ATTEMPTS` muestra el mensaje con los minutos y no reintenta.
-- [ ] Al abrir la pantalla se llama una vez a `/health`, y se avisa si el servidor está arrancando.
-- [ ] La contraseña solo se valida como obligatoria: las cuentas pueden tener reglas anteriores.
+- [x] Los datos correctos llevan a las órdenes, o a la página que se quería abrir.
+- [x] `INVALID_CREDENTIALS` muestra el mensaje en el formulario, sin aclarar qué dato falló.
+- [x] `TOO_MANY_LOGIN_ATTEMPTS` muestra el mensaje con los minutos y no reintenta.
+- [x] Al abrir la pantalla se llama una vez a `/health`, y se avisa si el servidor está arrancando.
+- [x] La contraseña solo se valida como obligatoria: las cuentas pueden tener reglas anteriores.
 
 #### HU-02 · Conservar y cerrar la sesión — S · CU-02
 
@@ -527,7 +527,8 @@ Una historia está terminada cuando:
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
-| H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
+| H1 · Sesión y consulta | HU-01 | Hecho |
+| H1 · Sesión y consulta | HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |

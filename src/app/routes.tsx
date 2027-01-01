@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router-dom";
-import { LoginForm } from "../features/auth/components/LoginForm";
+import { LoginPage } from "../features/auth/pages/LoginPage";
 import { NotFoundPage } from "../components/Feedback/NotFoundPage";
 import { ProtectedRoute } from "../components/Layouts/ProtectedRoute";
 import { RequireRole } from "../components/Layouts/RequireRole";
@@ -11,7 +11,7 @@ import { UsersPage } from "../features/users/pages/UsersPage";
 export const routes: RouteObject[] = [
   {
     path: "/login",
-    element: <LoginForm />,
+    element: <LoginPage />,
   },
   {
     element: <ProtectedRoute />, // Protección del ecosistema privado

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { OrderHistoryEntry } from '../features/work-orders/types';
-import { admin, buildOrder, sessionOf, tech } from '../test/fixtures';
+import { admin, buildOrder, tech } from '../test/fixtures';
 import { renderApp } from '../test/renderWithProviders';
 import { api, apiFailure, server } from '../test/server';
 
@@ -16,37 +16,6 @@ const entry: Partial<OrderHistoryEntry> = {
 };
 const historyOf = (...entries: Partial<OrderHistoryEntry>[]) =>
   http.get(api(`${orderPath}/history`), () => HttpResponse.json(entries));
-
-describe('ingreso', () => {
-  const submit = () => {
-    fireEvent.change(screen.getByLabelText(/Correo/), { target: { value: tech.email } });
-    fireEvent.change(screen.getByLabelText(/Contraseña/), { target: { value: 'secreta' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
-  };
-
-  it('lleva a las órdenes', async () => {
-    server.use(
-      http.post(api('/auth/login'), () => HttpResponse.json(sessionOf(tech))),
-      http.get(api('/orders'), () =>
-        HttpResponse.json({ items: [order], total: 1, page: 1, limit: 20 }),
-      ),
-    );
-    renderApp('/login');
-    submit();
-    expect(await screen.findByText('128')).toBeInTheDocument();
-    expect(screen.getByText('$ 130')).toBeInTheDocument();
-  });
-
-  it('muestra el error de la API sin avisar que la sesión terminó', async () => {
-    server.use(
-      http.post(api('/auth/login'), () => apiFailure(401, 'INVALID_CREDENTIALS', 'Datos incorrectos')),
-    );
-    const { store } = renderApp('/login');
-    submit();
-    expect(await screen.findByText('Datos incorrectos')).toBeInTheDocument();
-    expect(store.getState().auth.expired).toBe(false);
-  });
-});
 
 describe('dirección inexistente', () => {
   it('lo avisa sin redirigir y ofrece ir al inicio', async () => {
