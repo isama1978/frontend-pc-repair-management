@@ -237,13 +237,13 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 **Como** técnico, **quiero** ver las órdenes y filtrarlas **para** saber en qué trabajar.
 
-- [ ] La tabla sigue la maqueta: folio, equipo, cliente, estado con tramos, ingreso y total.
-- [ ] "Todas" y "Mis órdenes" están disponibles para ambos roles. Un TECH empieza en "Mis órdenes" y un ADMIN, en "Todas".
-- [ ] Se filtra por estado, fechas de ingreso y DNI o número de serie exactos. Los filtros se combinan y quedan en la URL.
-- [ ] Cambiar un filtro vuelve a la página 1. Volver desde el detalle conserva filtros y página.
-- [ ] La fila abre el detalle y también se alcanza con el teclado, mediante un enlace.
-- [ ] Sin resultados, ofrece quitar los filtros; si no hay ninguna orden, ofrece crear una.
-- [ ] En pantallas angostas se ven filas apiladas, con los mismos datos y sin desplazamiento horizontal.
+- [x] La tabla sigue la maqueta: folio, equipo, cliente, estado con tramos, ingreso y total.
+- [x] "Todas" y "Mis órdenes" están disponibles para ambos roles. Un TECH empieza en "Mis órdenes" y un ADMIN, en "Todas".
+- [x] Se filtra por estado, fechas de ingreso y DNI o número de serie exactos. Los filtros se combinan y quedan en la URL.
+- [x] Cambiar un filtro vuelve a la página 1. Volver desde el detalle conserva filtros y página.
+- [x] La fila abre el detalle y también se alcanza con el teclado, mediante un enlace.
+- [x] Sin resultados, ofrece quitar los filtros. Si no hay ninguna orden, lo dice.
+- [x] En pantallas angostas se ven filas apiladas, con los mismos datos y sin desplazamiento horizontal.
 
 #### HU-04 · Supervisar por técnico — S · CU-18
 
@@ -356,6 +356,7 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 - [ ] El tipo de equipo sugiere opciones comunes y admite texto libre.
 - [ ] Al crear se abre el detalle y se destaca el folio, que es el número para el cliente.
 - [ ] Un doble clic no crea dos órdenes.
+- [ ] El listado suma el botón "Nueva orden" y, si no hay ninguna, ofrece crear la primera (viene de HU-03).
 
 #### HU-10 · Consultar clientes — S · CU-04
 
@@ -528,12 +529,12 @@ Una historia está terminada cuando:
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
-| H1 · Sesión y consulta | HU-01 y HU-02 | Hecho |
-| H1 · Sesión y consulta | HU-03, HU-04, HU-05, HU-06 | Pendiente |
+| H1 · Sesión y consulta | HU-01, HU-02 y HU-03 | Hecho |
+| H1 · Sesión y consulta | HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. Las maquetas completas llegan con HU-03 y HU-05; hasta entonces, en pantallas angostas la tabla de órdenes se desplaza dentro de su espacio. El dibujo de la notebook ya está, pero se usa desde HU-05. El detalle es provisorio: permite cambiar el estado y agregar o quitar repuestos, y el resto de sus acciones llega en H2.
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado ya sigue su maqueta (HU-03); la del detalle llega con HU-05. El dibujo de la notebook ya está, pero se usa desde HU-05. El detalle es provisorio: permite cambiar el estado y agregar o quitar repuestos, y el resto de sus acciones llega en H2.

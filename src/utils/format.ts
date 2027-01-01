@@ -25,6 +25,19 @@ export function formatDay(date: IsoDate, language: SupportedLanguages): string {
   );
 }
 
+/** Para listados: `30 dic`, con el año solo si no es el actual. En hora local. */
+export function formatShortDate(date: IsoDate, language: SupportedLanguages): string {
+  const value = new Date(date);
+  const parts = new Intl.DateTimeFormat(LOCALES[language], {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).formatToParts(value);
+  const part = (type: 'day' | 'month' | 'year') => parts.find((p) => p.type === type)?.value;
+  const short = `${part('day')} ${part('month')}`;
+  return value.getFullYear() === new Date().getFullYear() ? short : `${short} ${part('year')}`;
+}
+
 /** Para momentos, como el ingreso o un cambio: fecha y hora locales. */
 export function formatDateTime(date: IsoDate, language: SupportedLanguages): string {
   return new Intl.DateTimeFormat(LOCALES[language], {
