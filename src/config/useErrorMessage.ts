@@ -1,11 +1,9 @@
-import { useAppSelector } from '../app/hooks';
+import { useTranslation } from '../i18n/useTranslation';
 import { isApiError, NETWORK_ERROR } from '../services/apiError';
-import { uiDictionaries } from './i18nDictionaries';
 
 /** Devuelve una función que convierte cualquier error de RTK Query en un texto visible. */
 export function useErrorMessage() {
-  const language = useAppSelector((state) => state.ui.language);
-  const t = uiDictionaries[language].errors;
+  const t = useTranslation('errors');
 
   return (error: unknown): string => {
     if (!isApiError(error)) return t.unexpected;

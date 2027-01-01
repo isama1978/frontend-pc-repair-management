@@ -17,7 +17,7 @@ import type { LoginRequest } from "../types";
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../../../config/environment';
-import { uiDictionaries } from '../../../config/i18nDictionaries';
+import { useTranslation } from '../../../i18n/useTranslation';
 import { useErrorMessage } from '../../../config/useErrorMessage';
 
 // La contraseña solo es obligatoria: hay cuentas anteriores a las reglas actuales.
@@ -33,11 +33,7 @@ export const LoginForm: React.FC = () => {
   const errorMessage = useErrorMessage();
   const navigate = useNavigate();
 
-  // 1. Obtenemos el idioma activo ('es', 'en')
-  const currentLang = useAppSelector((state) => state.ui.language);
-  
-  // 2. Apuntamos al set de textos correspondiente
-  const t = uiDictionaries[currentLang].login;
+  const t = useTranslation('login');
 
   const {
     register,

@@ -1,7 +1,6 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import { useAppSelector } from '../../../app/hooks';
-import { uiDictionaries } from '../../../config/i18nDictionaries';
+import { useTranslation } from '../../../i18n/useTranslation';
 import { ORDER_STAGE_COUNT, ORDER_STATUS_STYLE } from '../../../theme/orderStatus';
 import type { OrderStatus } from '../types';
 
@@ -18,12 +17,12 @@ function Segment({ reached, color }: { reached: boolean; color: string }) {
 
 /** Versión compacta: nombre del estado y siete tramos. Para listados. */
 export function OrderStatusCell({ status }: { status: OrderStatus }) {
-  const language = useAppSelector((state) => state.ui.language);
+  const t = useTranslation('orders');
   const { reached, color } = ORDER_STATUS_STYLE[status];
   return (
     <Box sx={{ display: 'grid', gap: '9px' }}>
       <Typography sx={{ color, fontWeight: 500 }}>
-        {uiDictionaries[language].orders.status[status]}
+        {t.status[status]}
       </Typography>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '3px', width: 132, height: 3 }}>
         {STAGE_INDEXES.map((i) => (
@@ -36,8 +35,7 @@ export function OrderStatusCell({ status }: { status: OrderStatus }) {
 
 /** Versión completa: cada tramo con su nombre. Para el detalle. */
 export function OrderProgress({ status }: { status: OrderStatus }) {
-  const language = useAppSelector((state) => state.ui.language);
-  const { stages } = uiDictionaries[language].orders;
+  const { stages } = useTranslation('orders');
   const { reached, color } = ORDER_STATUS_STYLE[status];
   return (
     <Box

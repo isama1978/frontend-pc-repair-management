@@ -2,9 +2,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Grid, TextField } from '@mui/material';
 import * as z from 'zod';
-import { useAppSelector } from '../../../app/hooks';
-import { uiDictionaries } from '../../../config/i18nDictionaries';
 import { useErrorMessage } from '../../../config/useErrorMessage';
+import { useTranslation } from '../../../i18n/useTranslation';
 import { useAddOrderPartMutation } from '../api/workOrdersApi';
 
 const partSchema = z.object({
@@ -16,8 +15,7 @@ type PartFormValues = z.infer<typeof partSchema>;
 
 /** Provisorio: HU-14 reemplaza el ID por un buscador de repuestos. */
 export function AddPartForm({ orderId }: { orderId: string }) {
-  const language = useAppSelector((state) => state.ui.language);
-  const t = uiDictionaries[language].orders;
+  const t = useTranslation('orders');
   const errorMessage = useErrorMessage();
   const [addPart, { isLoading, error }] = useAddOrderPartMutation();
   const {

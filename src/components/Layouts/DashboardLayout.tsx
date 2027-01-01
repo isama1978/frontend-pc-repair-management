@@ -4,8 +4,8 @@ import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { APP_NAME } from '../../config/environment';
-import { uiDictionaries } from '../../config/i18nDictionaries';
 import { logout } from '../../features/auth/slice/authSlice';
+import { useTranslation } from '../../i18n/useTranslation';
 import { useThemeContext } from '../../theme/ThemeContext';
 import { LanguageSelector } from './LanguageSelector';
 
@@ -13,9 +13,9 @@ import { LanguageSelector } from './LanguageSelector';
 export function DashboardLayout() {
   const dispatch = useAppDispatch();
   const { resolvedMode, toggleMode } = useThemeContext();
-  const language = useAppSelector((state) => state.ui.language);
   const user = useAppSelector((state) => state.auth.user);
-  const t = uiDictionaries[language].dashboard;
+  const t = useTranslation('dashboard');
+  const { roles } = useTranslation('users');
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -55,7 +55,7 @@ export function DashboardLayout() {
               // En celular pasa a la última línea, para que los botones queden junto al nombre.
               sx={{ order: { xs: 1, md: 0 }, width: { xs: '100%', md: 'auto' }, ml: { md: 'auto' } }}
             >
-              {user.fullName} · {user.role}
+              {user.fullName} · {roles[user.role]}
             </Typography>
           )}
           <Box sx={{ display: 'flex', alignItems: 'center', ml: { xs: 'auto', md: 0 } }}>

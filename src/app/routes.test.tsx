@@ -21,7 +21,7 @@ describe('ingreso', () => {
   const submit = () => {
     fireEvent.change(screen.getByLabelText(/Correo/), { target: { value: tech.email } });
     fireEvent.change(screen.getByLabelText(/Contraseña/), { target: { value: 'secreta' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
   };
 
   it('lleva a las órdenes', async () => {
@@ -34,6 +34,8 @@ describe('ingreso', () => {
     renderApp('/login');
     submit();
     expect(await screen.findByText('128')).toBeInTheDocument();
+    expect(screen.getByText('$ 130')).toBeInTheDocument();
+    expect(screen.getByText(/Técnico$/)).toBeInTheDocument();
   });
 
   it('muestra el error de la API sin avisar que la sesión terminó', async () => {
@@ -73,7 +75,7 @@ describe('listado de órdenes', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Página siguiente' }));
     await waitFor(() => expect(searches[1]).toBe('?page=2&limit=20&technicianId=me'));
-    fireEvent.click(screen.getByRole('button', { name: 'Ver Todas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Todas' }));
     await waitFor(() => expect(searches[2]).toBe('?page=1&limit=20'));
   });
 
@@ -102,12 +104,12 @@ describe('detalle de una orden', () => {
     renderApp(orderPath, tech);
     expect(await screen.findByRole('heading', { name: 'Orden 128 · En reparación' })).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar Estado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
     expect(screen.getByText(/5 caracteres o más/)).toBeInTheDocument();
     expect(body).toBeUndefined();
 
     fireEvent.change(screen.getByLabelText(/Nota/), { target: { value: 'Batería cambiada' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar Estado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
     expect(await screen.findByRole('heading', { name: 'Orden 128 · En prueba' })).toBeVisible();
     expect(body).toEqual({ status: 'TESTEANDO', notes: 'Batería cambiada' });
     await waitFor(() => expect(histories).toBe(2));
@@ -139,7 +141,7 @@ describe('detalle de una orden', () => {
     renderApp(orderPath, tech);
     fireEvent.change(await screen.findByLabelText(/Nota/), { target: { value: 'Terminado' } });
     status = 'TESTEANDO';
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar Estado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
     expect(await screen.findByRole('heading', { name: 'Orden 128 · En prueba' })).toBeVisible();
   });
 
@@ -148,7 +150,7 @@ describe('detalle de una orden', () => {
     server.use(http.get(api(orderPath), () => HttpResponse.json(foreign)), historyOf(entry));
     renderApp(orderPath, tech);
     expect(await screen.findByText(/es de otro técnico/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Guardar Estado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar estado' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Quitar repuesto/ })).not.toBeInTheDocument();
   });
 });

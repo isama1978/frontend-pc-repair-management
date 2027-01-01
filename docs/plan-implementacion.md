@@ -196,11 +196,11 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 #### HT-05 · Textos y formatos — M
 
-- [ ] `useTranslation('orders')` devuelve textos tipados. Una clave que falta en un idioma no compila.
-- [ ] Están los nueve estados, los roles y los cinco tipos de movimiento.
-- [ ] `formatMoney` da `$ 185.000` y solo muestra decimales si los hay: `$ 235,50`.
-- [ ] `formatDay` muestra la entrega prevista en UTC. Un test con la zona horaria de Argentina comprueba que no retrocede un día.
-- [ ] Los filtros de fecha convierten el día local en instantes exactos de inicio y fin.
+- [x] `useTranslation('orders')` devuelve textos tipados. Una clave que falta en un idioma no compila.
+- [x] Están los nueve estados, los roles y los cinco tipos de movimiento.
+- [x] `formatMoney` da `$ 185.000` y solo muestra decimales si los hay: `$ 235,50`.
+- [x] `formatDay` muestra la entrega prevista en UTC. Un test con la zona horaria de Argentina comprueba que no retrocede un día.
+- [x] Los filtros de fecha convierten el día local en instantes exactos de inicio y fin.
 
 #### HT-06 · Marco y piezas comunes — M
 
@@ -518,6 +518,7 @@ Una historia está terminada cuando:
 | **Responsive** | En toda la app, como condición para terminar cada historia |
 | **Cuentas de demostración** | El seed ya creó en producción una cuenta ADMIN y dos TECH (sección 5 de la guía). Para mostrar el proyecto conviene compartir **solo una TECH**: una cuenta ADMIN pública permitiría cambiar contraseñas y desactivar usuarios. Las contraseñas no se escriben en el repositorio |
 | **Pipeline** | El de [pipeline-para-ia.md](pipeline-para-ia.md). El JavaScript puede pesar hasta 350 kB con gzip: un 20 % más que los 289 kB medidos el 01/01/2027. Conviene bajarlo cuando las páginas carguen con `lazy` |
+| **Formatos en inglés** | Los importes usan los separadores del idioma (`$ 1,235.50`), pero las fechas van siempre con el día primero, porque el taller está en Argentina |
 
 ## 11. Seguimiento
 
@@ -525,8 +526,8 @@ Una historia está terminada cuando:
 |---|---|---|
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
-| H0 · Base | HT-02 y HT-03 | Hecho |
-| H0 · Base | HT-05, HT-06 | Pendiente |
+| H0 · Base | HT-02, HT-03 y HT-05 | Hecho |
+| H0 · Base | HT-06 | Pendiente |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
