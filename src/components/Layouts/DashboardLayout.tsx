@@ -1,128 +1,90 @@
-import React from "react";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  Box,
-  AppBar,
-  Toolbar,
-  Typography,
-  Button,
-  Container,
-  CssBaseline,
-  IconButton,
-  Chip,
-} from "@mui/material";
-import { logout } from "../../features/auth/slice/authSlice";
-import { LanguageSelector } from "./LanguageSelector";
-import { APP_NAME } from "../../config/environment";
-import { uiDictionaries } from "../../config/i18nDictionaries";
-import { toggleThemeMode } from "../../features/ui/uiSlice";
-import type { RootState } from "../../app/store";
-import Brightness4Icon from "@mui/icons-material/Brightness4";
-import Brightness7Icon from "@mui/icons-material/Brightness7";
+import { NavLink, Outlet } from 'react-router-dom';
+import { AppBar, Box, Button, Container, IconButton, Toolbar, Typography } from '@mui/material';
+import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
+import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
+import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { APP_NAME } from '../../config/environment';
+import { uiDictionaries } from '../../config/i18nDictionaries';
+import { logout } from '../../features/auth/slice/authSlice';
+import { useThemeContext } from '../../theme/ThemeContext';
+import { LanguageSelector } from './LanguageSelector';
 
-export const DashboardLayout: React.FC = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const currentMode = useSelector((state: RootState) => state.ui.mode);
-
-  // 1. Obtenemos el idioma activo ('es', 'en')
-  const currentLang = useSelector((state: RootState) => state.ui.language);
-
-  const isAtOrders = location.pathname === "/orders";
-
-  // 2. Apuntamos al set de textos correspondiente
-  const t = uiDictionaries[currentLang].dashboard;
-
-  // Consumo seguro del estado de Autenticación
-  const user = useSelector((state: RootState) => state.auth.user);
-
-  const handleLogout = () => {
-    dispatch(logout());
-    navigate("/login");
-  };
+/** Provisorio: HT-06 reúne las opciones en un menú del usuario. */
+export function DashboardLayout() {
+  const dispatch = useAppDispatch();
+  const { resolvedMode, toggleMode } = useThemeContext();
+  const language = useAppSelector((state) => state.ui.language);
+  const user = useAppSelector((state) => state.auth.user);
+  const t = uiDictionaries[language].dashboard;
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-      <CssBaseline />
-      <AppBar position="static">
-        <Toolbar>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <AppBar sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Toolbar
+          disableGutters
+          sx={{
+            flexWrap: 'wrap',
+            columnGap: 2,
+            width: '100%',
+            maxWidth: 1440,
+            mx: 'auto',
+            px: { xs: 2.5, md: 8 },
+            py: 1,
+          }}
+        >
+          <Typography variant="h4" component="span" sx={{ color: 'brand.accent' }}>
             {APP_NAME}
           </Typography>
           <Button
-            color="inherit"
-            disabled={isAtOrders} // <- Opción A: Se deshabilita si ya está ahí (evita clicks redundantes)
+            component={NavLink}
+            to="/orders"
             sx={{
-              ml: 2,
-              // Opción B: Si está ahí, le damos un estilo visual de "activo" (ej. un fondo sutil o borde)
-              backgroundColor: isAtOrders
-                ? "rgba(255, 255, 255, 0.15)"
-                : "transparent",
-              borderBottom: isAtOrders ? "2px solid white" : "none",
-              borderRadius: isAtOrders ? "4px 4px 0 0" : "4px",
-              "&:hover": {
-                backgroundColor: "rgba(255, 255, 255, 0.25)",
-              },
+              color: 'text.secondary',
+              borderBottom: 1,
+              borderColor: 'transparent',
+              '&.active': { color: 'text.primary', borderColor: 'brand.accent' },
             }}
-            onClick={() => navigate("/orders")}
           >
             {t.orders}
           </Button>
 
           {user && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, ml: 3 }}>
-              <Typography
-                variant="body2"
-                sx={{ fontWeight: 500, opacity: 0.9 }}
-              >
-                {`${t.welcomeGreeting}${user.fullName}`}
-              </Typography>
-              <Chip
-                label={user.role}
-                size="small"
-                color={user.role === "ADMIN" ? "secondary" : "default"}
-                sx={{
-                  fontWeight: "bold",
-                  fontSize: "0.65rem",
-                  height: 20,
-                  bgcolor:
-                    user.role === "ADMIN"
-                      ? "secondary.main"
-                      : "rgba(255,255,255,0.2)",
-                  color: "#fff",
-                }}
-              />
-            </Box>
+            <Typography
+              variant="body2"
+              color="textSecondary"
+              // En celular pasa a la última línea, para que los botones queden junto al nombre.
+              sx={{ order: { xs: 1, md: 0 }, width: { xs: '100%', md: 'auto' }, ml: { md: 'auto' } }}
+            >
+              {user.fullName} · {user.role}
+            </Typography>
           )}
-
-          {/* Selector de idiomas agregado */}
-          <Box sx={{ ml: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', ml: { xs: 'auto', md: 0 } }}>
             <LanguageSelector />
+            <IconButton
+              color="inherit"
+              onClick={toggleMode}
+              aria-label={resolvedMode === 'dark' ? t.useLightMode : t.useDarkMode}
+            >
+              {resolvedMode === 'dark' ? (
+                <LightModeOutlined fontSize="small" />
+              ) : (
+                <DarkModeOutlined fontSize="small" />
+              )}
+            </IconButton>
+            {/* Sin sesión, ProtectedRoute lleva al ingreso. */}
+            <Button onClick={() => dispatch(logout())}>{t.logout}</Button>
           </Box>
-          <IconButton
-            sx={{ ml: 1 }}
-            onClick={() => dispatch(toggleThemeMode())}
-            color="inherit"
-          >
-            {currentMode === "dark" ? <Brightness7Icon /> : <Brightness4Icon />}
-          </IconButton>
-          <Button
-            color="inherit"
-            onClick={handleLogout}
-            sx={{ ml: 2, bgcolor: "rgba(255,255,255,0.1)" }}
-          >
-            {t.logout}
-          </Button>
         </Toolbar>
       </AppBar>
 
-      <Container component="main" sx={{ mt: 4, mb: 4, flexGrow: 1 }}>
-        {/* Aquí es donde react-router inyectará las páginas privadas */}
+      <Container
+        component="main"
+        disableGutters
+        maxWidth={false}
+        sx={{ maxWidth: 1440, px: { xs: 2.5, md: 8 }, py: 5, flexGrow: 1 }}
+      >
         <Outlet />
       </Container>
     </Box>
   );
-};
+}

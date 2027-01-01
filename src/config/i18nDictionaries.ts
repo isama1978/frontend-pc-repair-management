@@ -23,7 +23,8 @@ const es = {
   dashboard: {
     orders: "Órdenes",
     logout: "Cerrar Sesión",
-    welcomeGreeting: '¡Hola, ',
+    useLightMode: "Usar modo claro",
+    useDarkMode: "Usar modo oscuro",
   },
   orders: {
     status: {
@@ -37,6 +38,8 @@ const es = {
       ENTREGADO: "Entregado",
       CANCELADO: "Cancelado",
     },
+    /** Los siete tramos del avance. */
+    stages: ["Recibido", "Diagnóstico", "Presupuesto", "Reparación", "Prueba", "Listo", "Entregado"],
     allOrdersTitle: "Órdenes de Trabajo",
     myOrdersTitle: "Mis Órdenes Asignadas",
     viewAllBtn: "Ver Todas",
@@ -116,7 +119,8 @@ const en: typeof es = {
   dashboard: {
     orders: "Orders",
     logout: "Sign Out",
-    welcomeGreeting: 'Hello, ',
+    useLightMode: "Use light mode",
+    useDarkMode: "Use dark mode",
   },
   orders: {
     status: {
@@ -130,6 +134,7 @@ const en: typeof es = {
       ENTREGADO: "Delivered",
       CANCELADO: "Cancelled",
     },
+    stages: ["Received", "Diagnosis", "Quote", "Repair", "Testing", "Ready", "Delivered"],
     allOrdersTitle: "Work Orders",
     myOrdersTitle: "My Assigned Orders",
     viewAllBtn: "View All",

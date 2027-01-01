@@ -9,7 +9,7 @@ import {
   Typography,
   Alert,
   CircularProgress,
-  Paper,
+  Container,
 } from "@mui/material";
 import { useAppSelector } from "../../../app/hooks";
 import { useLoginMutation } from "../api/authApi";
@@ -58,22 +58,19 @@ export const LoginForm: React.FC = () => {
   }, [isAuthenticated, navigate]);
 
   return (
-    <Paper
-      elevation={4}
-      sx={{ p: 4, maxWidth: 400, mx: "auto", mt: 8, borderRadius: 2 }}
-    >
+    <Container component="main" maxWidth={false} sx={{ maxWidth: 440, py: 10 }}>
       <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Typography
           component="h1"
-          variant="h5"
+          variant="h1"
           align="center"
           gutterBottom
-          sx={{ fontWeight: "bold" }}
+          sx={{ color: "brand.accent" }}
         >
           {APP_NAME}
         </Typography>
         <Typography
-          variant="body2"
+          variant="lead"
           color="textSecondary"
           align="center"
           sx={{ mb: 3 }}
@@ -124,7 +121,7 @@ export const LoginForm: React.FC = () => {
           fullWidth
           variant="contained"
           disabled={isLoading}
-          sx={{ mt: 3, mb: 2, height: 46 }}
+          sx={{ mt: 4 }}
         >
           {isLoading ? (
             <CircularProgress size={24} color="inherit" />
@@ -133,6 +130,6 @@ export const LoginForm: React.FC = () => {
           )}
         </Button>
       </Box>
-    </Paper>
+    </Container>
   );
 };

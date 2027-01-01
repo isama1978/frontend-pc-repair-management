@@ -49,8 +49,6 @@ export function AddPartForm({ orderId }: { orderId: string }) {
             {...register('partId')}
             id="partId"
             label={t.partIdLabel}
-            fullWidth
-            size="small"
             error={!!errors.partId}
             helperText={errors.partId && t.invalidPartId}
           />
@@ -61,14 +59,12 @@ export function AddPartForm({ orderId }: { orderId: string }) {
             id="quantity"
             type="number"
             label={t.quantity}
-            fullWidth
-            size="small"
             error={!!errors.quantity}
             helperText={errors.quantity && t.invalidQuantity}
           />
         </Grid>
         <Grid size={{ xs: 12, sm: 3 }}>
-          <Button type="submit" variant="contained" fullWidth disabled={isLoading}>
+          <Button type="submit" variant="outlined" fullWidth disabled={isLoading}>
             {t.addPartBtn}
           </Button>
         </Grid>

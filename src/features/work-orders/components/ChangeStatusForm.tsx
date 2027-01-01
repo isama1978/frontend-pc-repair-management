@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Alert, Button, MenuItem, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, MenuItem, TextField, Typography } from '@mui/material';
 import { useAppSelector } from '../../../app/hooks';
 import { uiDictionaries } from '../../../config/i18nDictionaries';
 import { useErrorMessage } from '../../../config/useErrorMessage';
@@ -31,21 +31,19 @@ export function ChangeStatusForm({ order }: { order: Order }) {
   };
 
   return (
-    <Paper
+    <Box
       component="form"
       onSubmit={onSubmit}
       noValidate
-      elevation={2}
-      sx={{ p: 3, mb: 3, display: 'grid', gap: 2 }}
+      sx={{ mb: 5, display: 'grid', gap: 2 }}
     >
-      <Typography variant="h6" component="h2">
+      <Typography variant="h3" component="h2">
         {t.changeStatusTitle}
       </Typography>
       {error && <Alert severity="error">{errorMessage(error)}</Alert>}
       <TextField
         select
         id="newStatus"
-        size="small"
         label={t.newStatus}
         value={status}
         onChange={(event) => setStatus(event.target.value as NextStatus)}
@@ -60,7 +58,6 @@ export function ChangeStatusForm({ order }: { order: Order }) {
         required
         multiline
         id="statusNotes"
-        size="small"
         label={t.statusNotes}
         value={notes}
         onChange={(event) => setNotes(event.target.value)}
@@ -70,6 +67,6 @@ export function ChangeStatusForm({ order }: { order: Order }) {
       <Button type="submit" variant="contained" disabled={isLoading}>
         {t.changeStatusBtn}
       </Button>
-    </Paper>
+    </Box>
   );
 }
