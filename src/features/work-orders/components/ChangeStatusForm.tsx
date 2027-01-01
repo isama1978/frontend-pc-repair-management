@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Alert, Box, Button, MenuItem, TextField, Typography } from '@mui/material';
-import { useAppSelector } from '../../../app/hooks';
-import { uiDictionaries } from '../../../config/i18nDictionaries';
 import { useErrorMessage } from '../../../config/useErrorMessage';
+import { useTranslation } from '../../../i18n/useTranslation';
 import { useChangeOrderStatusMutation } from '../api/workOrdersApi';
 import { NEXT_STATUSES } from '../domain/orderRules';
 import type { NextStatus, Order } from '../types';
@@ -11,8 +10,7 @@ const MIN_NOTES = 5;
 
 /** Provisorio: HU-12 lo reemplaza por un botón para cada paso. */
 export function ChangeStatusForm({ order }: { order: Order }) {
-  const language = useAppSelector((state) => state.ui.language);
-  const t = uiDictionaries[language].orders;
+  const t = useTranslation('orders');
   const errorMessage = useErrorMessage();
   const [changeStatus, { isLoading, error }] = useChangeOrderStatusMutation();
 

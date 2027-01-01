@@ -9,6 +9,7 @@ const root = realpathSync.native(process.cwd());
 const { status } = spawnSync(
   process.execPath,
   [join(root, 'node_modules/vitest/vitest.mjs'), 'run', ...process.argv.slice(2)],
-  { cwd: root, stdio: 'inherit' },
+  // Con la hora de Argentina se detectan las fechas que se corren un día, también en CI.
+  { cwd: root, stdio: 'inherit', env: { ...process.env, TZ: 'America/Argentina/Buenos_Aires' } },
 );
 process.exit(status ?? 1);

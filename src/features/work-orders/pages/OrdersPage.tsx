@@ -20,8 +20,9 @@ import {
   Typography,
 } from "@mui/material";
 import { useAppSelector } from "../../../app/hooks";
-import { uiDictionaries } from "../../../config/i18nDictionaries";
 import { useErrorMessage } from "../../../config/useErrorMessage";
+import { useTranslation } from "../../../i18n/useTranslation";
+import { useFormat } from "../../../utils/useFormat";
 import { useGetOrdersQuery } from "../api/workOrdersApi";
 import { OrderStatusCell } from "../components/OrderProgress";
 import { ORDER_STATUSES } from "../domain/orderRules";
@@ -31,8 +32,9 @@ const PAGE_SIZE = 20;
 
 export const OrdersPage: React.FC = () => {
   const navigate = useNavigate();
-  const language = useAppSelector((state) => state.ui.language);
-  const t = uiDictionaries[language].orders;
+  const t = useTranslation("orders");
+  const common = useTranslation("common");
+  const format = useFormat();
   const errorMessage = useErrorMessage();
   const role = useAppSelector((state) => state.auth.user?.role);
 
@@ -155,7 +157,7 @@ export const OrdersPage: React.FC = () => {
           sx={{ mb: 3 }}
           action={
             <Button color="inherit" onClick={() => void refetch()}>
-              {t.retryBtn}
+              {common.retry}
             </Button>
           }
         >
@@ -232,7 +234,7 @@ export const OrdersPage: React.FC = () => {
                       <OrderStatusCell status={order.status} />
                     </TableCell>
                     <TableCell align="right" sx={{ fontWeight: 600 }}>
-                      ${order.totalAmount}
+                      {format.money(order.totalAmount)}
                     </TableCell>
                     <TableCell align="center">
                       <Button onClick={() => navigate(`/orders/${order.id}`)}>
@@ -252,10 +254,10 @@ export const OrdersPage: React.FC = () => {
             rowsPerPageOptions={[]}
             onPageChange={(_event, zeroBasedPage) => setPage(zeroBasedPage + 1)}
             labelDisplayedRows={({ from, to, count }) =>
-              `${from}–${to} ${t.rangeOf} ${count}`
+              `${from}–${to} ${common.rangeOf} ${count}`
             }
             getItemAriaLabel={(type) =>
-              type === "previous" ? t.previousPage : t.nextPage
+              type === "previous" ? common.previousPage : common.nextPage
             }
           />
         </>

@@ -18,8 +18,9 @@ import {
 } from '@mui/material';
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 import { useAppSelector } from '../../../app/hooks';
-import { uiDictionaries } from '../../../config/i18nDictionaries';
 import { useErrorMessage } from '../../../config/useErrorMessage';
+import { useTranslation } from '../../../i18n/useTranslation';
+import { useFormat } from '../../../utils/useFormat';
 import {
   useGetOrderHistoryQuery,
   useGetOrderQuery,
@@ -36,9 +37,10 @@ import { canChangeParts, canModifyOrder, NEXT_STATUSES } from '../domain/orderRu
  */
 export const OrderDetailsPage: React.FC = () => {
   const { id = '' } = useParams<{ id: string }>();
-  const language = useAppSelector((state) => state.ui.language);
   const user = useAppSelector((state) => state.auth.user);
-  const t = uiDictionaries[language].orders;
+  const t = useTranslation('orders');
+  const common = useTranslation('common');
+  const format = useFormat();
   const errorMessage = useErrorMessage();
 
   const { data: order, error, refetch } = useGetOrderQuery(id);
@@ -51,7 +53,7 @@ export const OrderDetailsPage: React.FC = () => {
         severity="error"
         action={
           <Button color="inherit" onClick={() => void refetch()}>
-            {t.retryBtn}
+            {common.retry}
           </Button>
         }
       >
@@ -104,7 +106,7 @@ export const OrderDetailsPage: React.FC = () => {
                   {label}
                 </Typography>
                 <Typography component="dd" sx={{ m: 0 }}>
-                  {value || t.noData}
+                  {value || common.noData}
                 </Typography>
               </Grid>
             ))}
@@ -140,10 +142,10 @@ export const OrderDetailsPage: React.FC = () => {
                 <TableBody>
                   {order.parts.map((part) => (
                     <TableRow key={part.id}>
-                      <TableCell>{part.partName ?? t.noData}</TableCell>
+                      <TableCell>{part.partName ?? common.noData}</TableCell>
                       <TableCell align="right">{part.quantity}</TableCell>
-                      <TableCell align="right">${part.unitPrice}</TableCell>
-                      <TableCell align="right">${part.subtotal}</TableCell>
+                      <TableCell align="right">{format.money(part.unitPrice)}</TableCell>
+                      <TableCell align="right">{format.money(part.subtotal)}</TableCell>
                       {partsEnabled && (
                         <TableCell align="center">
                           <IconButton
@@ -171,14 +173,14 @@ export const OrderDetailsPage: React.FC = () => {
             {t.summaryTitle}
           </Typography>
           <Typography variant="body2" color="textSecondary">
-            {t.laborCost}: ${order.laborCost}
+            {t.laborCost}: {format.money(order.laborCost)}
           </Typography>
           <Divider sx={{ my: 2 }} />
           <Typography variant="body2" color="textSecondary">
             {t.thTotal}
           </Typography>
           <Typography variant="amount" component="p" sx={{ mt: 1 }}>
-            ${order.totalAmount}
+            {format.money(order.totalAmount)}
           </Typography>
         </Paper>
 
@@ -195,7 +197,7 @@ export const OrderDetailsPage: React.FC = () => {
           {history.data?.map((entry) => (
             <Box key={entry.id} sx={{ mb: 2 }}>
               <Typography variant="caption" color="textSecondary">
-                {new Date(entry.createdAt).toLocaleString(language)} · {t.status[entry.newStatus]}
+                {format.dateTime(entry.createdAt)} · {t.status[entry.newStatus]}
               </Typography>
               <Typography variant="body2">{entry.notes}</Typography>
             </Box>
