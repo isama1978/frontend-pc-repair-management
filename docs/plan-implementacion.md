@@ -227,10 +227,11 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 **Como** persona del taller, **quiero** seguir conectada al recargar y poder salir **para** trabajar sin interrupciones y no dejar mi cuenta abierta.
 
-- [ ] Al recargar se conservan el nombre, el rol y la página.
-- [ ] "Cerrar sesión" borra los datos guardados y la caché. Otra cuenta no ve datos de la anterior.
-- [ ] Un 401 `UNAUTHORIZED` cierra la sesión, avisa que terminó y lleva al ingreso. Con varios pedidos a la vez, avisa una sola vez.
-- [ ] Un 401 `INVALID_CREDENTIALS` no cierra nada.
+- [x] Al recargar se conservan el nombre, el rol y la página.
+- [x] "Cerrar sesión" borra los datos guardados y la caché. Otra cuenta no ve datos de la anterior.
+- [x] Un 401 `UNAUTHORIZED` cierra la sesión, avisa que terminó y lleva al ingreso. Con varios pedidos a la vez, avisa una sola vez.
+- [x] Un 401 `INVALID_CREDENTIALS` no cierra nada.
+- [x] Salir en una pestaña cierra las demás. Si en otra ingresa otra cuenta, todas muestran lo de esa cuenta.
 
 #### HU-03 · Ver y filtrar órdenes — L · CU-05
 
@@ -527,8 +528,8 @@ Una historia está terminada cuando:
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
-| H1 · Sesión y consulta | HU-01 | Hecho |
-| H1 · Sesión y consulta | HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
+| H1 · Sesión y consulta | HU-01 y HU-02 | Hecho |
+| H1 · Sesión y consulta | HU-03, HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
