@@ -172,10 +172,10 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 #### HT-02 · Rutas que funcionan en GitHub Pages — S
 
-- [ ] El router usa `import.meta.env.BASE_URL` como `basename`.
+- [x] El router usa `import.meta.env.BASE_URL` como `basename`.
 - [x] El pipeline genera `404.html` a partir de `index.html`.
 - [ ] En el sitio publicado, recargar `/orders` o abrir un enlace directo muestra la app.
-- [ ] Una ruta inexistente muestra "No encontrado" en lugar de redirigir en silencio.
+- [x] Una ruta inexistente muestra "No encontrado" en lugar de redirigir en silencio.
 
 #### HT-03 · Tema Ciruela — M
 
@@ -525,7 +525,8 @@ Una historia está terminada cuando:
 |---|---|---|
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
-| H0 · Base | HT-02, HT-03, HT-05, HT-06 | Pendiente |
+| H0 · Base | HT-02 | Hecho. Falta comprobar los enlaces directos en el sitio publicado |
+| H0 · Base | HT-03, HT-05, HT-06 | Pendiente |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
