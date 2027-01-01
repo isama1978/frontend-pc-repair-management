@@ -1,77 +1,135 @@
-export type WorkOrderStatus = 'RECEIVED' | 'IN_PROGRESS' | 'READY' | 'DELIVERED' | 'CANCELLED';
+import type { IsoDate, PageQuery } from '../../../services/types';
 
-export interface OrderPart {
+export type OrderStatus =
+  | 'RECIBIDO'
+  | 'DIAGNOSTICANDO'
+  | 'PRESUPUESTADO'
+  | 'ESPERANDO_REPUESTO'
+  | 'REPARANDO'
+  | 'TESTEANDO'
+  | 'LISTO'
+  | 'ENTREGADO'
+  | 'CANCELADO';
+
+export interface Person {
   id: string;
-  partId: string;
-  quantity: number;
-  unitPrice: number;
-  nameKey: string;
+  fullName: string | null;
 }
 
-export interface OrderHistory {
+export interface Order {
   id: string;
-  userId: string;
-  changeDescription: string;
-  timestamp: string;
-  notes?: string;
-}
-
-export interface BackendWorkOrderWrapper {
-  props: WorkOrder;
-}
-
-export interface WorkOrder {
-  id: string;
-  clientId: string;
-  clientName: string; // Agregado
+  /** El número que se muestra a las personas. */
+  folio: number;
+  status: OrderStatus;
+  client: Person;
+  technician: Person | null;
   equipmentType: string;
   brand: string;
-  model: string;
-  reportedFailure: string;
-  status: WorkOrderStatus;
-  totalAmount: number;
-  laborCost: number; // Agregado
-  createdAt: string;
+  model: string | null;
   serialNumber: string | null;
-  aestheticCondition: string | null; // Agregado
-  deliveryDate: string | null; // Agregado
-  technicalDiagnosis: string | null; // Agregado
-  technicianId: string | null; // Agregado
+  aestheticCondition: string | null;
+  reportedFailure: string;
+  technicalDiagnosis: string | null;
+  laborCost: number;
+  /** Mano de obra más repuestos. Lo calcula la API. */
+  totalAmount: number;
+  createdAt: IsoDate;
+  updatedAt: IsoDate;
+  /** Prevista. Es un día: se muestra en UTC. */
+  deliveryDate: IsoDate | null;
+  deliveredAt: IsoDate | null;
+  cancellationReason: string | null;
 }
 
-// DTOs para peticiones de API
+export interface OrderPart {
+  /** El que se usa para quitarlo de la orden. */
+  id: string;
+  /** Id del repuesto en el inventario. */
+  partId: string;
+  partName: string | null;
+  quantity: number;
+  /** Precio al momento de usarlo. */
+  unitPrice: number;
+  subtotal: number;
+}
+
+export interface OrderDetail extends Order {
+  parts: OrderPart[];
+}
+
+/** Copia de la orden después de cada cambio. */
+export interface OrderHistoryEntry {
+  id: string;
+  orderId: string;
+  userId: string | null;
+  /** null al abrir la orden. */
+  previousStatus: OrderStatus | null;
+  /** Igual al anterior si no cambió el estado. */
+  newStatus: OrderStatus;
+  notes: string | null;
+  serialNumber: string | null;
+  aestheticCondition: string | null;
+  reportedFailure: string | null;
+  technicalDiagnosis: string | null;
+  laborCost: number | null;
+  totalAmount: number | null;
+  createdAt: IsoDate;
+}
+
+export interface OrdersQuery extends PageQuery {
+  status?: OrderStatus;
+  /** Un id, o 'me' para las propias. */
+  technicianId?: string;
+  dni?: string;
+  serialNumber?: string;
+  from?: string;
+  to?: string;
+  sort?: 'asc' | 'desc';
+}
+
 export interface CreateOrderRequest {
   clientId: string;
   equipmentType: string;
   brand: string;
-  model: string;
   reportedFailure: string;
+  model?: string;
+  serialNumber?: string;
+  aestheticCondition?: string;
+  laborCost?: number;
+  deliveryDate?: string;
+  notes?: string;
 }
 
-export interface UpdateOrderStatusRequest {
-  status: WorkOrderStatus;
+/** null borra los campos que lo admiten. */
+export interface UpdateOrderRequest {
+  notes: string;
+  equipmentType?: string;
+  brand?: string;
+  model?: string | null;
+  serialNumber?: string | null;
+  aestheticCondition?: string | null;
+  technicalDiagnosis?: string | null;
+  laborCost?: number;
+  deliveryDate?: string | null;
 }
 
-export interface CancelOrderRequest {
+/** Entregar y cancelar tienen su propia operación. */
+export type NextStatus = Exclude<OrderStatus, 'ENTREGADO' | 'CANCELADO'>;
+
+export interface ChangeStatusRequest {
+  status: NextStatus;
   notes: string;
 }
 
-export interface AddPartToOrderRequest {
+export interface CancelOrderRequest {
+  reason: string;
+}
+
+export interface DeliverOrderRequest {
+  notes?: string;
+}
+
+export interface AddPartRequest {
   partId: string;
   quantity: number;
-}
-
-export interface AddPartToOrderResponse {
-  message: string;
-  newTotalAmount: number;
-}
-
-// Estado del Slice de Redux
-export interface WorkOrdersState {
-  orders: WorkOrder[];
-  currentOrder: WorkOrder | null;
-  history: OrderHistory[];
-  parts: OrderPart[];
-  loading: boolean;
-  error: string | null;
 }

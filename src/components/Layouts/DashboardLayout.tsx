@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { logout } from "../../features/auth/slice/authSlice";
 import { LanguageSelector } from "./LanguageSelector";
+import { APP_NAME } from "../../config/environment";
 import { uiDictionaries } from "../../config/i18nDictionaries";
 import { toggleThemeMode } from "../../features/ui/uiSlice";
 import type { RootState } from "../../app/store";
@@ -27,7 +28,7 @@ export const DashboardLayout: React.FC = () => {
 
   const currentMode = useSelector((state: RootState) => state.ui.mode);
 
-  // 1. Obtenemos el idioma activo ('es', 'en', 'pt')
+  // 1. Obtenemos el idioma activo ('es', 'en')
   const currentLang = useSelector((state: RootState) => state.ui.language);
 
   const isAtOrders = location.pathname === "/orders";
@@ -36,9 +37,7 @@ export const DashboardLayout: React.FC = () => {
   const t = uiDictionaries[currentLang].dashboard;
 
   // Consumo seguro del estado de Autenticación
-  const { userFullName, userRole } = useSelector(
-    (state: RootState) => state.auth,
-  );
+  const user = useSelector((state: RootState) => state.auth.user);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -51,7 +50,7 @@ export const DashboardLayout: React.FC = () => {
       <AppBar position="static">
         <Toolbar>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            {t.title}
+            {APP_NAME}
           </Typography>
           <Button
             color="inherit"
@@ -73,31 +72,29 @@ export const DashboardLayout: React.FC = () => {
             {t.orders}
           </Button>
 
-          {userFullName && (
+          {user && (
             <Box sx={{ display: "flex", alignItems: "center", gap: 1, ml: 3 }}>
               <Typography
                 variant="body2"
                 sx={{ fontWeight: 500, opacity: 0.9 }}
               >
-                {`${t.welcomeGreeting}${userFullName}`}
+                {`${t.welcomeGreeting}${user.fullName}`}
               </Typography>
-              {userRole && (
-                <Chip
-                  label={userRole}
-                  size="small"
-                  color={userRole === "ADMIN" ? "secondary" : "default"}
-                  sx={{
-                    fontWeight: "bold",
-                    fontSize: "0.65rem",
-                    height: 20,
-                    bgcolor:
-                      userRole === "ADMIN"
-                        ? "secondary.main"
-                        : "rgba(255,255,255,0.2)",
-                    color: "#fff",
-                  }}
-                />
-              )}
+              <Chip
+                label={user.role}
+                size="small"
+                color={user.role === "ADMIN" ? "secondary" : "default"}
+                sx={{
+                  fontWeight: "bold",
+                  fontSize: "0.65rem",
+                  height: 20,
+                  bgcolor:
+                    user.role === "ADMIN"
+                      ? "secondary.main"
+                      : "rgba(255,255,255,0.2)",
+                  color: "#fff",
+                }}
+              />
             </Box>
           )}
 
