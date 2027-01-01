@@ -31,6 +31,10 @@ export const canDeliver = (status: OrderStatus) => status === 'LISTO';
 export const canEdit = (status: OrderStatus) =>
   status !== 'ENTREGADO' && status !== 'CANCELADO';
 
+/** Todavía no tiene precio: un 0 se leería como "gratis". */
+export const isUnquoted = ({ status, totalAmount }: Pick<Order, 'status' | 'totalAmount'>) =>
+  totalAmount === 0 && (status === 'RECIBIDO' || status === 'DIAGNOSTICANDO');
+
 /** Se combina con las condiciones anteriores. La API lo controla igual. */
 export const canModifyOrder = (
   user: Pick<User, 'id' | 'role'> | null,

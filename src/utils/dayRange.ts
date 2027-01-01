@@ -17,6 +17,9 @@ function parseLocalDay(value: string | undefined): Date | undefined {
   return isReal ? date : undefined;
 }
 
+/** Una fecha real y completa. Antes del 2000 es un año a medio escribir. */
+export const isDay = (value: string) => value >= '2000' && parseLocalDay(value) !== undefined;
+
 /**
  * Convierte días locales en los instantes exactos que filtra la API. Sin hora,
  * la API tomaría el día en UTC y en Argentina quedaría corrido tres horas.

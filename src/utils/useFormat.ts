@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useAppSelector } from '../app/hooks';
 import type { IsoDate } from '../services/types';
-import { formatDateTime, formatDay, formatMoney } from './format';
+import { formatDateTime, formatDay, formatMoney, formatShortDate } from './format';
 
 /** Los formatos de `format.ts`, en el idioma elegido. */
 export function useFormat() {
@@ -10,6 +10,7 @@ export function useFormat() {
     () => ({
       money: (amount: number) => formatMoney(amount, language),
       day: (date: IsoDate) => formatDay(date, language),
+      shortDate: (date: IsoDate) => formatShortDate(date, language),
       dateTime: (date: IsoDate) => formatDateTime(date, language),
     }),
     [language],

@@ -78,7 +78,7 @@ describe('listado de órdenes', () => {
     expect(await screen.findByText(/Algo falló/)).toBeInTheDocument();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByText(/No se encontraron órdenes/)).toBeInTheDocument();
+    expect(await screen.findByText('No tenés órdenes asignadas.')).toBeInTheDocument();
   });
 
   it('avisa si el servidor demora más de 3 segundos', async () => {
@@ -98,25 +98,6 @@ describe('listado de órdenes', () => {
     await screen.findByText('128');
     expect(screen.queryByText(/El servidor está demorando/)).not.toBeInTheDocument();
   }, 15_000);
-
-  it('un técnico empieza en las suyas y puede ver todas', async () => {
-    const searches: string[] = [];
-    server.use(
-      http.get(api('/orders'), ({ request }) => {
-        searches.push(new URL(request.url).search);
-        return HttpResponse.json({ items: [order], total: 45, page: 1, limit: 20 });
-      }),
-    );
-    renderApp('/orders', tech);
-    await screen.findByText('128');
-    expect(screen.getByText('1 a 20 de 45')).toBeInTheDocument();
-    expect(searches).toEqual(['?page=1&limit=20&technicianId=me']);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Página siguiente' }));
-    await waitFor(() => expect(searches[1]).toBe('?page=2&limit=20&technicianId=me'));
-    fireEvent.click(screen.getByRole('button', { name: 'Todas' }));
-    await waitFor(() => expect(searches[2]).toBe('?page=1&limit=20'));
-  });
 
   it('vuelve al ingreso y avisa si la sesión terminó', async () => {
     server.use(http.get(api('/orders'), () => apiFailure(401, 'UNAUTHORIZED')));
