@@ -1,7 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
-export type SupportedLanguages = 'es' | 'en' | 'pt';
+const LANGUAGES = ['es', 'en'] as const;
+
+export type SupportedLanguages = (typeof LANGUAGES)[number];
 export type ThemeMode = 'light' | 'dark';
 
 interface UIState {
@@ -9,13 +11,14 @@ interface UIState {
   mode: ThemeMode;
 }
 
-// Idioma por defecto del navegador o 'es' si no está soportado
+// Idioma elegido antes, el del navegador o 'es' si ninguno está soportado
 const getInitialLanguage = (): SupportedLanguages => {
-  const localLang = localStorage.getItem('lang') as SupportedLanguages;
-  if (['es', 'en', 'pt'].includes(localLang)) return localLang;
-  
-  const browserLang = navigator.language.split('-')[0] as SupportedLanguages;
-  return ['es', 'en', 'pt'].includes(browserLang) ? browserLang : 'es';
+  const candidates = [localStorage.getItem('lang'), navigator.language.split('-')[0]];
+  for (const candidate of candidates) {
+    const supported = LANGUAGES.find((language) => language === candidate);
+    if (supported) return supported;
+  }
+  return 'es';
 };
 
 const getInitialThemeMode = (): ThemeMode => {
@@ -23,14 +26,12 @@ const getInitialThemeMode = (): ThemeMode => {
   return localMode === 'dark' ? 'dark' : 'light';
 };
 
-const initialState: UIState = {
-  language: getInitialLanguage(),
-  mode: getInitialThemeMode(),
-};
-
 const uiSlice = createSlice({
   name: 'ui',
-  initialState,
+  initialState: (): UIState => ({
+    language: getInitialLanguage(),
+    mode: getInitialThemeMode(),
+  }),
   reducers: {
     setLanguage: (state, action: PayloadAction<SupportedLanguages>) => {
       state.language = action.payload;

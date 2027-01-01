@@ -1,11 +1,11 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, type RouteObject } from "react-router-dom";
 import { LoginForm } from "../features/auth/components/LoginForm";
 import { ProtectedRoute } from "../components/Layouts/ProtectedRoute";
 import { DashboardLayout } from "../components/Layouts/DashboardLayout";
 import { OrdersPage } from "../features/work-orders/pages/OrdersPage";
 import { OrderDetailsPage } from "../features/work-orders/pages/OrderDetailsPage";
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: "/login",
     element: <LoginForm />,
@@ -39,4 +39,6 @@ export const router = createBrowserRouter([
     path: "*",
     element: <Navigate to="/" replace />,
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);

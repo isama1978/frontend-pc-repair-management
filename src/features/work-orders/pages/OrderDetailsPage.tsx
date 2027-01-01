@@ -1,267 +1,198 @@
-import React, { useEffect, useMemo } from 'react';
+import React from 'react';
 import { useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { 
-  Grid, Typography, Paper, Card, CardContent, Divider, 
-  Button, TextField, Select, MenuItem, InputLabel, FormControl,
-  IconButton, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Box
+import {
+  Alert,
+  Box,
+  Button,
+  Divider,
+  Grid,
+  IconButton,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
 } from '@mui/material';
-import { Delete as DeleteIcon, History as HistoryIcon, Build as BuildIcon } from '@mui/icons-material';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { useAppSelector } from '../../../app/hooks';
+import { uiDictionaries } from '../../../config/i18nDictionaries';
+import { useErrorMessage } from '../../../config/useErrorMessage';
+import {
+  useGetOrderHistoryQuery,
+  useGetOrderQuery,
+  useRemoveOrderPartMutation,
+} from '../api/workOrdersApi';
+import { AddPartForm } from '../components/AddPartForm';
+import { ChangeStatusForm } from '../components/ChangeStatusForm';
+import { canChangeParts, canModifyOrder, NEXT_STATUSES } from '../domain/orderRules';
 
-// Uso estricto de tus nuevos hooks tipados
-import { useAppDispatch, useAppSelector } from '../../../app/hooks'; 
-import { fetchOrderDetailsData, addPartToOrder, updateOrderStatus } from '../slice/workOrdersSlice';
-import {uiDictionaries} from '../../../config/i18nDictionaries';
-import type { OrderHistory, WorkOrderStatus } from '../types';
-
-// Validación Zod para agregar repuesto
-const partSchema = z.object({
-  partId: z.string().uuid({ message: 'Debe ser un UUID válido' }),
-  quantity: z.number().min(1, { message: 'Mínimo 1 unidad' }),
-});
-
-type PartFormValues = z.infer<typeof partSchema>;
-
+/**
+ * Versión provisoria: usa el contrato real, pero todavía no el diseño aprobado.
+ * Editar, entregar y cancelar se agregan en HU-13, HU-16 y HU-17.
+ */
 export const OrderDetailsPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const dispatch = useAppDispatch();
-  
-  // Extracción del estado global basado en WorkOrdersState de tu WorkOrderTypes.md
-  const { currentOrder, history, parts, loading } = useAppSelector((state) => state.workOrders);
-  const { userRole } = useAppSelector((state) => state.auth);
-  const { language } = useAppSelector((state) => state.ui);
+  const { id = '' } = useParams<{ id: string }>();
+  const language = useAppSelector((state) => state.ui.language);
+  const user = useAppSelector((state) => state.auth.user);
+  const t = uiDictionaries[language].orders;
+  const errorMessage = useErrorMessage();
 
-  const t = useMemo(() => uiDictionaries[language || 'es'].orders, [language]);
+  const { data: order, error, refetch } = useGetOrderQuery(id);
+  const history = useGetOrderHistoryQuery(id);
+  const [removePart, removal] = useRemoveOrderPartMutation();
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<PartFormValues>({
-    resolver: zodResolver(partSchema),
-    defaultValues: { quantity: 1 }
-  });
-
-  // Hidratación al montar utilizando el parámetro ID de la URL
-  useEffect(() => {
-    if (id) {
-      dispatch(fetchOrderDetailsData(id));
-    }
-  }, [id, dispatch]);
-
-  // Cálculo preciso: laborCost (Mano de obra) + sumatoria de repuestos vinculados (OrderPart)
-  const totalAcumulado = useMemo(() => {
-    if (!currentOrder) return 0;
-    const costoRepuestos = parts.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
-    return Number(currentOrder.laborCost) + costoRepuestos;
-  }, [currentOrder, parts]);
-
-  const onAddPartSubmit = (data: PartFormValues) => {
-    if (id) {
-      dispatch(addPartToOrder({ orderId: id, data })).then(() => reset());
-    }
-  };
-
-  if (loading || !currentOrder) {
-    return <Typography sx={{ p: 3 }}>Cargando datos estructurales de la orden...</Typography>;
+  if (error) {
+    return (
+      <Alert
+        severity="error"
+        action={
+          <Button color="inherit" onClick={() => void refetch()}>
+            {t.retryBtn}
+          </Button>
+        }
+      >
+        {errorMessage(error)}
+      </Alert>
+    );
+  }
+  if (!order) {
+    return <Typography sx={{ p: 3 }}>{t.loading}</Typography>;
   }
 
+  const canModify = canModifyOrder(user, order);
+  const partsEnabled = canModify && canChangeParts(order.status);
+
+  const facts = [
+    [t.client, order.client.fullName],
+    [t.technician, order.technician?.fullName],
+    [t.equipment, [order.equipmentType, order.brand, order.model].filter(Boolean).join(' ')],
+    [t.serialNumber, order.serialNumber],
+    [t.aestheticCondition, order.aestheticCondition],
+    [t.reportedFailure, order.reportedFailure],
+    [t.technicalDiagnosis, order.technicalDiagnosis],
+  ];
+
   return (
-    <Grid container spacing={3} sx={{ p: 3 }}>
-      
-      {/* Información Principal de la Orden (WorkOrder) */}
+    <Grid container spacing={3}>
+      <Grid size={12}>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+          {t.orderDetailTitle} {order.folio} · {t.status[order.status]}
+        </Typography>
+        {!canModify && (
+          <Alert severity="info" sx={{ mt: 2 }}>
+            {t.readOnly}
+          </Alert>
+        )}
+      </Grid>
+
       <Grid size={{ xs: 12, md: 8 }}>
         <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-          <Typography variant="h5" gutterBottom sx={{ fontWeight: 'bold' }}>
-            {t.orderDetailTitle || 'Detalle de Orden'} - #{currentOrder.id.slice(0, 8)}
-          </Typography>
-          <Divider sx={{ my: 2 }} />
-          
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="subtitle2" color="text.secondary">Cliente</Typography>
-              <Typography variant="body1" sx={{ mb: 2 }}>{currentOrder.clientName}</Typography>
-
-              <Typography variant="subtitle2" color="text.secondary">Equipo / Marca / Modelo</Typography>
-              <Typography variant="body1" sx={{ mb: 2 }}>
-                {currentOrder.equipmentType} - {currentOrder.brand} ({currentOrder.model})
-              </Typography>
-
-              <Typography variant="subtitle2" color="text.secondary">Número de Serie</Typography>
-              <Typography variant="body1" sx={{ mb: 2 }}>{currentOrder.serialNumber || 'N/A'}</Typography>
-            </Grid>
-            
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <Typography variant="subtitle2" color="text.secondary">Condición Estética</Typography>
-              <Typography variant="body1" sx={{ mb: 2 }}>{currentOrder.aestheticCondition || 'Sin observaciones'}</Typography>
-
-              <Typography variant="subtitle2" color="text.secondary">Falla Reportada</Typography>
-              <Typography variant="body1" sx={{ mb: 2 }}>{currentOrder.reportedFailure}</Typography>
-
-              <Typography variant="subtitle2" color="text.secondary">Diagnóstico Técnico</Typography>
-              <Typography variant="body1" sx={{ mb: 2 }}>{currentOrder.technicalDiagnosis || 'Pendiente de evaluación'}</Typography>
-            </Grid>
+          <Grid container spacing={2} component="dl" sx={{ m: 0 }}>
+            {facts.map(([label, value]) => (
+              <Grid key={label} size={{ xs: 12, sm: 6 }}>
+                <Typography component="dt" variant="subtitle2" color="text.secondary">
+                  {label}
+                </Typography>
+                <Typography component="dd" sx={{ m: 0 }}>
+                  {value || t.noData}
+                </Typography>
+              </Grid>
+            ))}
           </Grid>
         </Paper>
 
-        {/* Tabla del Pañol / Repuestos asociados (OrderPart[]) */}
-        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-          <Typography gutterBottom sx={{ fontWeight: 'bold' }}>
-            <BuildIcon sx={{ mr: 1 }} /> {t.orderPartsTitle || 'Repuestos'}
+        <Paper elevation={2} sx={{ p: 3 }}>
+          <Typography variant="h6" component="h2">
+            {t.orderPartsTitle}
           </Typography>
           <Divider sx={{ my: 2 }} />
 
-          <form onSubmit={handleSubmit(onAddPartSubmit)}>
-            <Grid container sx={{ mb: 3, alignItems: 'center' }}>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  {...register('partId')}
-                  label="Inventory ID (UUID)"
-                  fullWidth
-                  size="small"
-                  error={!!errors.partId}
-                  helperText={errors.partId?.message}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 3 }}>
-                <TextField
-                  {...register('quantity', { valueAsNumber: true })}
-                  type="number"
-                  label="Cantidad"
-                  fullWidth
-                  size="small"
-                  error={!!errors.quantity}
-                  helperText={errors.quantity?.message}
-                />
-              </Grid>
-              <Grid size={{ xs: 12, sm: 3 }}>
-                <Button type="submit" variant="contained" color="primary" fullWidth>
-                  Asignar Repuesto
-                </Button>
-              </Grid>
-            </Grid>
-          </form>
+          {partsEnabled && <AddPartForm orderId={order.id} />}
+          {removal.error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {errorMessage(removal.error)}
+            </Alert>
+          )}
 
-          <TableContainer>
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Clave de Repuesto (nameKey)</TableCell>
-                  <TableCell align="right">Cantidad</TableCell>
-                  <TableCell align="right">Precio Snapshot</TableCell>
-                  <TableCell align="right">Subtotal</TableCell>
-                  <TableCell align="center">Acciones</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {parts.map((part) => (
-                  <TableRow key={part.id}>
-                    <TableCell>{part.nameKey}</TableCell>
-                    <TableCell align="right">{part.quantity}</TableCell>
-                    <TableCell align="right">${part.unitPrice}</TableCell>
-                    <TableCell align="right">${part.quantity * part.unitPrice}</TableCell>
-                    <TableCell align="center">
-                      <IconButton color="error" onClick={() => {/* DELETE /orders/:orderId/parts/:partId */}}>
-                        <DeleteIcon />
-                      </IconButton>
-                    </TableCell>
+          {order.parts.length === 0 ? (
+            <Typography color="text.secondary">{t.noParts}</Typography>
+          ) : (
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>{t.thPart}</TableCell>
+                    <TableCell align="right">{t.quantity}</TableCell>
+                    <TableCell align="right">{t.thPrice}</TableCell>
+                    <TableCell align="right">{t.thSubtotal}</TableCell>
+                    {partsEnabled && <TableCell align="center">{t.thActions}</TableCell>}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                </TableHead>
+                <TableBody>
+                  {order.parts.map((part) => (
+                    <TableRow key={part.id}>
+                      <TableCell>{part.partName ?? t.noData}</TableCell>
+                      <TableCell align="right">{part.quantity}</TableCell>
+                      <TableCell align="right">${part.unitPrice}</TableCell>
+                      <TableCell align="right">${part.subtotal}</TableCell>
+                      {partsEnabled && (
+                        <TableCell align="center">
+                          <IconButton
+                            color="error"
+                            aria-label={`${t.removePart}: ${part.partName ?? ''}`}
+                            disabled={removal.isLoading}
+                            onClick={() => void removePart({ id: order.id, orderPartId: part.id })}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
         </Paper>
       </Grid>
 
-      {/* Sidebar: Control y Auditoría Cruzada (OrderHistory) */}
       <Grid size={{ xs: 12, md: 4 }}>
-        <Card sx={{ mb: 3, bgcolor: 'background.default' }}>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>Resumen Financiero</Typography>
-            <Typography variant="body2" color="text.secondary">Mano de Obra Base: ${currentOrder.laborCost}</Typography>
-            <Divider sx={{ my: 1 }} />
-            <Typography variant="h5" color="primary" sx={{ fontWeight: 'bold' }}>
-              Monto Total: ${totalAcumulado}
-            </Typography>
-          </CardContent>
-        </Card>
-
         <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-          <Typography variant="h6" gutterBottom>Estado de la Orden</Typography>
+          <Typography variant="h6" component="h2" gutterBottom>
+            {t.summaryTitle}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t.laborCost}: ${order.laborCost}
+          </Typography>
           <Divider sx={{ my: 1 }} />
-          
-          <FormControl fullWidth size="small" sx={{ my: 2 }}>
-            <InputLabel id="status-select-label">Cambiar Estado</InputLabel>
-            <Select
-              labelId="status-select-label"
-              value={currentOrder.status}
-              label="Cambiar Estado"
-              onChange={(e) => {
-                const newStatus = e.target.value as WorkOrderStatus;
-                if (newStatus !== currentOrder.status) {
-                  // Llamada a la API para actualizar el estado
-                  dispatch(updateOrderStatus({id: currentOrder.id, data: {status: newStatus}}));
-                }
-              }}
-                         >
-              <MenuItem value="RECEIVED">RECIBIDO</MenuItem>
-              <MenuItem value="IN_PROGRESS">EN PROCESO</MenuItem>
-              <MenuItem value="READY">LISTO</MenuItem>
-              <MenuItem value="DELIVERED">ENTREGADO</MenuItem>
-            </Select>
-          </FormControl>
-
-          <Button 
-            variant="outlined" 
-            color="error" 
-            fullWidth 
-            disabled={userRole === 'TECH' && currentOrder.status === 'DELIVERED'}
-          >
-            Cancelar Reparación
-          </Button>
+          <Typography variant="h5" component="p" sx={{ fontWeight: 'bold' }}>
+            {t.thTotal}: ${order.totalAmount}
+          </Typography>
         </Paper>
 
-        {/* Historial de Auditoría Real alimentado desde la tabla order_history (OrderHistory[]) */}
-        {/* Historial de Auditoría Cruzada Real alimentado desde order_history */}
-<Paper elevation={2} sx={{ p: 3 }}>
-  <Typography variant="h6" gutterBottom sx={{display: "flex", alignItems: "center"}}>
-    <HistoryIcon sx={{ mr: 1 }} /> Línea de Tiempo (Auditoría)
-  </Typography>
-  <Divider sx={{ my: 1 }} />
-  {history.length === 0 ? (
-    <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
-      No hay registros de cambios en esta orden.
-    </Typography>
-  ) : (
-    // Forzamos el tipado estricto en el mapa basado en tu interfaz exacta
-    history.map((event: OrderHistory, index: number) => (
-      <Box 
-        key={index} 
-        sx={{ 
-          mb: 2, 
-          pl: 2, 
-          borderLeft: '2px solid',
-          borderColor: 'primary.main' // Color unificado de la línea de tiempo corporativa
-        }}
-      >
-        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
-          {/* Formateo rápido o impresión nativa del string ISO/TIMESTAMPTZ */}
-          {new Date(event.timestamp).toLocaleString() || event.timestamp}
-        </Typography>
-        
-        {/* Usamos única y estrictamente la propiedad que sí existe en tu servicio */}
-        <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-          {event.changeDescription}
-        </Typography>
-        
-        {event.notes && (
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, fontStyle: 'italic' }}>
-            Motivo: {event.notes}
-          </Typography>
+        {canModify && NEXT_STATUSES[order.status].length > 0 && (
+          // La clave reinicia el formulario cuando cambia el estado.
+          <ChangeStatusForm key={order.status} order={order} />
         )}
-      </Box>
-    ))
-  )}
-</Paper>
+
+        <Paper elevation={2} sx={{ p: 3 }}>
+          <Typography variant="h6" component="h2">
+            {t.historyTitle}
+          </Typography>
+          <Divider sx={{ my: 1 }} />
+          {history.error && <Alert severity="error">{errorMessage(history.error)}</Alert>}
+          {history.data?.map((entry) => (
+            <Box key={entry.id} sx={{ mb: 2 }}>
+              <Typography variant="caption" color="text.secondary">
+                {new Date(entry.createdAt).toLocaleString(language)} · {t.status[entry.newStatus]}
+              </Typography>
+              <Typography variant="body2">{entry.notes}</Typography>
+            </Box>
+          ))}
+        </Paper>
       </Grid>
     </Grid>
   );

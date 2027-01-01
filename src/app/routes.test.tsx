@@ -1,0 +1,143 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import type { OrderHistoryEntry } from '../features/work-orders/types';
+import { buildOrder, sessionOf, tech } from '../test/fixtures';
+import { renderApp } from '../test/renderWithProviders';
+import { api, apiFailure, server } from '../test/server';
+
+const order = buildOrder();
+const orderPath = `/orders/${order.id}`;
+const entry: Partial<OrderHistoryEntry> = {
+  id: 'h1',
+  newStatus: 'REPARANDO',
+  createdAt: order.createdAt,
+  notes: 'Aprobado',
+};
+const historyOf = (...entries: Partial<OrderHistoryEntry>[]) =>
+  http.get(api(`${orderPath}/history`), () => HttpResponse.json(entries));
+
+describe('ingreso', () => {
+  const submit = () => {
+    fireEvent.change(screen.getByLabelText(/Correo/), { target: { value: tech.email } });
+    fireEvent.change(screen.getByLabelText(/Contraseña/), { target: { value: 'secreta' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
+  };
+
+  it('lleva a las órdenes', async () => {
+    server.use(
+      http.post(api('/auth/login'), () => HttpResponse.json(sessionOf(tech))),
+      http.get(api('/orders'), () =>
+        HttpResponse.json({ items: [order], total: 1, page: 1, limit: 20 }),
+      ),
+    );
+    renderApp('/login');
+    submit();
+    expect(await screen.findByText('128')).toBeInTheDocument();
+  });
+
+  it('muestra el error de la API sin avisar que la sesión terminó', async () => {
+    server.use(
+      http.post(api('/auth/login'), () => apiFailure(401, 'INVALID_CREDENTIALS', 'Datos incorrectos')),
+    );
+    const { store } = renderApp('/login');
+    submit();
+    expect(await screen.findByText('Datos incorrectos')).toBeInTheDocument();
+    expect(store.getState().auth.expired).toBe(false);
+  });
+});
+
+describe('listado de órdenes', () => {
+  it('un técnico empieza en las suyas y puede ver todas', async () => {
+    const searches: string[] = [];
+    server.use(
+      http.get(api('/orders'), ({ request }) => {
+        searches.push(new URL(request.url).search);
+        return HttpResponse.json({ items: [order], total: 45, page: 1, limit: 20 });
+      }),
+    );
+    renderApp('/orders', tech);
+    await screen.findByText('128');
+    expect(searches).toEqual(['?page=1&limit=20&technicianId=me']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    await waitFor(() => expect(searches[1]).toBe('?page=2&limit=20&technicianId=me'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ver Todas' }));
+    await waitFor(() => expect(searches[2]).toBe('?page=1&limit=20'));
+  });
+
+  it('vuelve al ingreso y avisa si la sesión terminó', async () => {
+    server.use(http.get(api('/orders'), () => apiFailure(401, 'UNAUTHORIZED')));
+    renderApp('/orders', tech);
+    expect(await screen.findByText(/Tu sesión terminó/)).toBeInTheDocument();
+  });
+});
+
+describe('detalle de una orden', () => {
+  it('se abre con un enlace directo y cambia de estado con una nota', async () => {
+    let body: unknown;
+    let histories = 0;
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(order)),
+      http.get(api(`${orderPath}/history`), () => {
+        histories += 1;
+        return HttpResponse.json([entry]);
+      }),
+      http.patch(api(`${orderPath}/status`), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(buildOrder({ status: 'TESTEANDO' }));
+      }),
+    );
+    renderApp(orderPath, tech);
+    expect(await screen.findByRole('heading', { name: 'Orden 128 · En reparación' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar Estado' }));
+    expect(screen.getByText(/5 caracteres o más/)).toBeInTheDocument();
+    expect(body).toBeUndefined();
+
+    fireEvent.change(screen.getByLabelText(/Nota/), { target: { value: 'Batería cambiada' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar Estado' }));
+    expect(await screen.findByRole('heading', { name: 'Orden 128 · En prueba' })).toBeVisible();
+    expect(body).toEqual({ status: 'TESTEANDO', notes: 'Batería cambiada' });
+    await waitFor(() => expect(histories).toBe(2));
+  });
+
+  it('quita un repuesto con el id del renglón, no con el del inventario', async () => {
+    let removed: unknown;
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(order)),
+      historyOf(entry),
+      http.delete(api(`${orderPath}/parts/:orderPartId`), ({ params }) => {
+        removed = params.orderPartId;
+        return HttpResponse.json(buildOrder({ parts: [], totalAmount: 60 }));
+      }),
+    );
+    renderApp(orderPath, tech);
+    fireEvent.click(await screen.findByRole('button', { name: /Quitar repuesto/ }));
+    expect(await screen.findByText('No se usaron repuestos.')).toBeInTheDocument();
+    expect(removed).toBe(order.parts[0].id);
+  });
+
+  it('recarga la orden si otra persona la cambió', async () => {
+    let status: 'REPARANDO' | 'TESTEANDO' = 'REPARANDO';
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(buildOrder({ status }))),
+      historyOf(entry),
+      http.patch(api(`${orderPath}/status`), () => apiFailure(400, 'INVALID_STATUS_TRANSITION')),
+    );
+    renderApp(orderPath, tech);
+    fireEvent.change(await screen.findByLabelText(/Nota/), { target: { value: 'Terminado' } });
+    status = 'TESTEANDO';
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar Estado' }));
+    expect(await screen.findByRole('heading', { name: 'Orden 128 · En prueba' })).toBeVisible();
+  });
+
+  it('muestra en modo lectura la orden de otro técnico', async () => {
+    const foreign = buildOrder({ technician: { id: 'otro', fullName: 'Diego' } });
+    server.use(http.get(api(orderPath), () => HttpResponse.json(foreign)), historyOf(entry));
+    renderApp(orderPath, tech);
+    expect(await screen.findByText(/es de otro técnico/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar Estado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Quitar repuesto/ })).not.toBeInTheDocument();
+  });
+});

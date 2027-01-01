@@ -1,5 +1,4 @@
 import React from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as zod from "zod";
@@ -12,28 +11,30 @@ import {
   CircularProgress,
   Paper,
 } from "@mui/material";
-import type { AppDispatch, RootState } from "../../../app/store";
-import { loginUser } from "../slice/authSlice";
+import { useAppSelector } from "../../../app/hooks";
+import { useLoginMutation } from "../api/authApi";
 import type { LoginRequest } from "../types";
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { APP_NAME } from '../../../config/environment';
 import { uiDictionaries } from '../../../config/i18nDictionaries';
+import { useErrorMessage } from '../../../config/useErrorMessage';
 
-// Esquema de validación estricta en el cliente
+// La contraseña solo es obligatoria: hay cuentas anteriores a las reglas actuales.
 const loginSchema = zod.object({
-  email: zod.string().email("Por favor, ingresa un correo electrónico válido"),
-  password: zod
-    .string()
-    .min(3, "La contraseña debe tener al menos 3 caracteres"), // 123 es el ejemplo de doc
+  email: zod.email(),
+  password: zod.string().min(1),
 });
 
 export const LoginForm: React.FC = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const { status, error, isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const isAuthenticated = useAppSelector((state) => state.auth.accessToken !== null);
+  const sessionExpired = useAppSelector((state) => state.auth.expired);
+  const [login, { isLoading, error }] = useLoginMutation();
+  const errorMessage = useErrorMessage();
   const navigate = useNavigate();
 
-  // 1. Obtenemos el idioma activo ('es', 'en', 'pt')
-  const currentLang = useSelector((state: RootState) => state.ui.language);
+  // 1. Obtenemos el idioma activo ('es', 'en')
+  const currentLang = useAppSelector((state) => state.ui.language);
   
   // 2. Apuntamos al set de textos correspondiente
   const t = uiDictionaries[currentLang].login;
@@ -47,7 +48,7 @@ export const LoginForm: React.FC = () => {
   });
 
   const onSubmit = (data: LoginRequest) => {
-    dispatch(loginUser(data));
+    void login(data);
   };
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export const LoginForm: React.FC = () => {
           gutterBottom
           sx={{ fontWeight: "bold" }}
         >
-          {t.title}
+          {APP_NAME}
         </Typography>
         <Typography
           variant="body2"
@@ -80,9 +81,15 @@ export const LoginForm: React.FC = () => {
           {t.subtitle}
         </Typography>
 
+        {sessionExpired && !error && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            {t.sessionExpired}
+          </Alert>
+        )}
+
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
+            {errorMessage(error)}
           </Alert>
         )}
 
@@ -96,7 +103,7 @@ export const LoginForm: React.FC = () => {
           autoFocus
           {...register("email")}
           error={!!errors.email}
-          helperText={errors.email?.message}
+          helperText={errors.email && t.invalidEmail}
         />
 
         <TextField
@@ -109,17 +116,17 @@ export const LoginForm: React.FC = () => {
           autoComplete="current-password"
           {...register("password")}
           error={!!errors.password}
-          helperText={errors.password?.message}
+          helperText={errors.password && t.passwordRequired}
         />
 
         <Button
           type="submit"
           fullWidth
           variant="contained"
-          disabled={status === "loading"}
+          disabled={isLoading}
           sx={{ mt: 3, mb: 2, height: 46 }}
         >
-          {status === "loading" ? (
+          {isLoading ? (
             <CircularProgress size={24} color="inherit" />
           ) : (
             t.submit

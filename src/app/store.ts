@@ -1,21 +1,50 @@
-import { configureStore } from '@reduxjs/toolkit';
+import {
+  combineReducers,
+  configureStore,
+  createListenerMiddleware,
+  isAnyOf,
+} from '@reduxjs/toolkit';
+import authReducer, {
+  logout,
+  sessionExpired,
+  sessionStarted,
+} from '../features/auth/slice/authSlice';
+import { clearSession, saveSession } from '../features/auth/sessionStorage';
 import uiReducer from '../features/ui/uiSlice';
-import authReducer from '../features/auth/slice/authSlice';
-import workOrdersReducer from '../features/work-orders/slice/workOrdersSlice';
-// import inventoryReducer from '../features/inventory/inventorySlice';
-// import clientsReducer from '../features/clients/clientsSlice';
+import { baseApi } from '../services/baseApi';
 
-
-export const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    ui: uiReducer,
-    workOrders: workOrdersReducer,
-    // inventory: inventoryReducer,
-    // clients: clientsReducer,
-    
-  },
+const rootReducer = combineReducers({
+  auth: authReducer,
+  ui: uiReducer,
+  [baseApi.reducerPath]: baseApi.reducer,
 });
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+/** Crea un store independiente. Los tests usan uno por caso. */
+export function setupStore() {
+  const sessionListener = createListenerMiddleware();
+
+  sessionListener.startListening({
+    actionCreator: sessionStarted,
+    effect: ({ payload }) => saveSession(payload),
+  });
+  sessionListener.startListening({
+    matcher: isAnyOf(logout, sessionExpired),
+    effect: (_action, { dispatch }) => {
+      clearSession();
+      // La próxima persona no debe ver los datos de la anterior.
+      dispatch(baseApi.util.resetApiState());
+    },
+  });
+
+  return configureStore({
+    reducer: rootReducer,
+    middleware: (getDefault) =>
+      getDefault().prepend(sessionListener.middleware).concat(baseApi.middleware),
+  });
+}
+
+export const store = setupStore();
+
+export type AppStore = ReturnType<typeof setupStore>;
+export type RootState = ReturnType<typeof rootReducer>;
+export type AppDispatch = AppStore['dispatch'];

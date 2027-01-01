@@ -1,10 +1,9 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../app/store';
+import { useAppSelector } from '../../app/hooks';
 
 export const ProtectedRoute: React.FC = () => {
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const isAuthenticated = useAppSelector((state) => state.auth.accessToken !== null);
 
   // Si no está autenticado, lo redirige al login de forma limpia
   if (!isAuthenticated) {

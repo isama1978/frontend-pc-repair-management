@@ -37,7 +37,6 @@ export const LanguageSelector: React.FC = () => {
       <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
         <MenuItem onClick={() => handleSelectLang('es')}>Español (ES)</MenuItem>
         <MenuItem onClick={() => handleSelectLang('en')}>English (EN)</MenuItem>
-        <MenuItem onClick={() => handleSelectLang('pt')}>Português (PT)</MenuItem>
       </Menu>
     </>
   );
