@@ -1,0 +1,184 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { admin, buildOrder, tech } from '../../../test/fixtures';
+import { renderApp } from '../../../test/renderWithProviders';
+import { api, apiFailure, server } from '../../../test/server';
+import type { OrderDetail, OrderHistoryEntry } from '../types';
+
+const order = buildOrder();
+const orderPath = `/orders/${order.id}`;
+const entry: Partial<OrderHistoryEntry> = {
+  id: 'h1',
+  newStatus: 'REPARANDO',
+  createdAt: order.createdAt,
+  notes: 'Aprobado',
+};
+const historyOf = (...entries: Partial<OrderHistoryEntry>[]) =>
+  http.get(api(`${orderPath}/history`), () => HttpResponse.json(entries));
+
+const currentStage = () =>
+  document.querySelector('[aria-current="step"]')?.textContent;
+
+/** Abre el detalle con un enlace directo. */
+async function open(changes: Partial<OrderDetail> = {}, user = tech) {
+  server.use(http.get(api(orderPath), () => HttpResponse.json(buildOrder(changes))), historyOf(entry));
+  renderApp(orderPath, user);
+  await screen.findByRole('heading', { level: 1, name: 'Dell Latitude 5420' });
+}
+
+/** El valor que acompaña a una etiqueta de la ficha. */
+const fact = (label: string) => screen.getByText(label, { selector: 'dt' }).nextSibling?.textContent;
+
+describe('datos', () => {
+  it('muestra folio, avance, falla, ficha e importe', async () => {
+    await open({ deliveryDate: '2027-01-05T00:00:00.000Z' });
+    expect(screen.getByText('128')).toHaveTextContent('Orden 128');
+    expect(screen.getByText('Laptop de Clara Gómez')).toBeInTheDocument();
+    expect(currentStage()).toBe('Reparación');
+    expect(screen.getByText('La batería dura menos de una hora')).toBeInTheDocument();
+    expect(screen.getByText('Batería agotada')).toBeInTheDocument();
+    expect(fact('Técnico')).toBe('Lucía Técnica');
+    // Es un día: en hora argentina no se corre al 4.
+    expect(fact('Entrega prevista')).toBe('05/01/2027');
+    const amount = within(screen.getByRole('table'));
+    expect(amount.getByRole('row', { name: /Batería Dell × 1.*\$\s70/ })).toBeInTheDocument();
+    expect(amount.getByRole('row', { name: /Mano de obra \$\s60/ })).toBeInTheDocument();
+    expect(screen.getByText('$ 130')).toBeInTheDocument();
+  });
+
+  it('los datos vacíos dicen "Sin datos" y lo que no tiene precio, "Sin presupuesto"', async () => {
+    await open({
+      status: 'RECIBIDO',
+      client: { id: 'c', fullName: null },
+      technician: null,
+      serialNumber: null,
+      technicalDiagnosis: null,
+      laborCost: 0,
+      totalAmount: 0,
+      parts: [],
+    });
+    for (const label of [
+      'Cliente',
+      'Técnico',
+      'Número de serie',
+      'Condición estética',
+      'Entrega prevista',
+    ]) {
+      expect(fact(label)).toBe('Sin datos');
+    }
+    expect(screen.getByText('Diagnóstico técnico: Sin datos')).toBeInTheDocument();
+    expect(screen.getByText('Sin presupuesto')).toBeInTheDocument();
+    expect(screen.getByText(/Esta orden no tiene técnico/)).toBeInTheDocument();
+  });
+
+  it('cancelada, muestra el motivo en lugar del avance', async () => {
+    await open({ status: 'CANCELADO', cancellationReason: 'Rechazó el presupuesto' });
+    expect(screen.getByText('Motivo: Rechazó el presupuesto')).toBeInTheDocument();
+    expect(currentStage()).toBeUndefined();
+  });
+
+  it('entregada, muestra cuándo se entregó y no la fecha prevista', async () => {
+    await open({
+      status: 'ENTREGADO',
+      deliveryDate: '2027-01-05T00:00:00.000Z',
+      deliveredAt: '2027-01-08T14:30:00.000Z',
+    });
+    expect(fact('Entregado el')).toMatch(/08\/01\/2027.*11:30/);
+    expect(screen.queryByText('Entrega prevista')).not.toBeInTheDocument();
+  });
+
+  it('esperando un repuesto, el avance lo dice', async () => {
+    await open({ status: 'ESPERANDO_REPUESTO' });
+    expect(currentStage()).toBe('Esperando repuesto');
+  });
+
+  it.each([
+    [404, 'ORDER_NOT_FOUND'],
+    [400, 'INVALID_ID'],
+  ])('%i %s muestra "No encontrada", con un enlace al listado', async (status, code) => {
+    server.use(
+      http.get(api('/orders/:id'), () => apiFailure(status, code)),
+      http.get(api('/orders/:id/history'), () => apiFailure(status, code)),
+    );
+    renderApp('/orders/x', tech);
+    expect(await screen.findByRole('heading', { name: 'No encontrada' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver las órdenes' })).toHaveAttribute('href', '/orders');
+  });
+
+  it('un administrador puede modificar una orden ajena', async () => {
+    await open({}, admin);
+    expect(screen.queryByText(/no modificarla/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar estado' })).toBeInTheDocument();
+  });
+});
+
+describe('acciones', () => {
+  it('se abre con un enlace directo y cambia de estado con una nota', async () => {
+    let body: unknown;
+    let histories = 0;
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(order)),
+      http.get(api(`${orderPath}/history`), () => {
+        histories += 1;
+        return HttpResponse.json([entry]);
+      }),
+      http.patch(api(`${orderPath}/status`), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(buildOrder({ status: 'TESTEANDO' }));
+      }),
+    );
+    renderApp(orderPath, tech);
+    expect(await screen.findByRole('heading', { name: 'Dell Latitude 5420' })).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
+    expect(screen.getByText(/5 caracteres o más/)).toBeInTheDocument();
+    expect(body).toBeUndefined();
+
+    fireEvent.change(screen.getByLabelText(/Nota/), { target: { value: 'Batería cambiada' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
+    await waitFor(() => expect(currentStage()).toBe('Prueba'));
+    expect(body).toEqual({ status: 'TESTEANDO', notes: 'Batería cambiada' });
+    expect(screen.getByText('Estado actualizado.')).toBeInTheDocument();
+    await waitFor(() => expect(histories).toBe(2));
+  });
+
+  it('quita un repuesto con el id del renglón, no con el del inventario', async () => {
+    let removed: unknown;
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(order)),
+      historyOf(entry),
+      http.delete(api(`${orderPath}/parts/:orderPartId`), ({ params }) => {
+        removed = params.orderPartId;
+        return HttpResponse.json(buildOrder({ parts: [], totalAmount: 60 }));
+      }),
+    );
+    renderApp(orderPath, tech);
+    fireEvent.click(await screen.findByRole('button', { name: /Quitar repuesto/ }));
+    await waitFor(() => expect(screen.queryByText('Batería Dell')).not.toBeInTheDocument());
+    expect(removed).toBe(order.parts[0].id);
+  });
+
+  it('recarga la orden si otra persona la cambió', async () => {
+    let status: 'REPARANDO' | 'TESTEANDO' = 'REPARANDO';
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(buildOrder({ status }))),
+      historyOf(entry),
+      http.patch(api(`${orderPath}/status`), () => apiFailure(400, 'INVALID_STATUS_TRANSITION')),
+    );
+    renderApp(orderPath, tech);
+    fireEvent.change(await screen.findByLabelText(/Nota/), { target: { value: 'Terminado' } });
+    status = 'TESTEANDO';
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
+    await waitFor(() => expect(currentStage()).toBe('Prueba'));
+  });
+
+  it('muestra en modo lectura la orden de otro técnico', async () => {
+    const foreign = buildOrder({ technician: { id: 'otro', fullName: 'Diego Técnico' } });
+    server.use(http.get(api(orderPath), () => HttpResponse.json(foreign)), historyOf(entry));
+    renderApp(orderPath, tech);
+    expect(await screen.findByText(/es de Diego Técnico/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar estado' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Quitar repuesto/ })).not.toBeInTheDocument();
+  });
+});

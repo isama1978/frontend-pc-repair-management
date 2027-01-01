@@ -35,6 +35,10 @@ export const canEdit = (status: OrderStatus) =>
 export const isUnquoted = ({ status, totalAmount }: Pick<Order, 'status' | 'totalAmount'>) =>
   totalAmount === 0 && (status === 'RECIBIDO' || status === 'DIAGNOSTICANDO');
 
+/** `equipmentType` es texto libre: solo se dibuja lo que se reconoce. */
+export const isLaptop = (equipmentType: string) =>
+  /laptop|notebook|netbook|ultrabook|macbook|port[aá]til/i.test(equipmentType);
+
 /** Se combina con las condiciones anteriores. La API lo controla igual. */
 export const canModifyOrder = (
   user: Pick<User, 'id' | 'role'> | null,

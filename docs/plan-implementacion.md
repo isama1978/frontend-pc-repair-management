@@ -256,12 +256,12 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 **Como** persona del taller, **quiero** ver una orden completa **para** saber qué pasó y qué falta.
 
-- [ ] Sigue la maqueta: folio, equipo, avance, falla y diagnóstico, ficha e importe con los repuestos y la mano de obra.
-- [ ] Se abre bien con un enlace directo y al recargar.
-- [ ] Cancelada, muestra el motivo en lugar del avance. Entregada, la fecha real de entrega.
-- [ ] Los datos vacíos dicen "Sin datos", no quedan en blanco.
-- [ ] En una orden ajena, un TECH ve el modo lectura y de quién es la orden.
-- [ ] `ORDER_NOT_FOUND` e `INVALID_ID` muestran "No encontrada", con un enlace al listado.
+- [x] Sigue la maqueta: folio, equipo, avance, falla y diagnóstico, ficha e importe con los repuestos y la mano de obra.
+- [x] Se abre bien con un enlace directo y al recargar.
+- [x] Cancelada, muestra el motivo en lugar del avance. Entregada, la fecha real de entrega.
+- [x] Los datos vacíos dicen "Sin datos", no quedan en blanco.
+- [x] En una orden ajena, un TECH ve el modo lectura y de quién es la orden.
+- [x] `ORDER_NOT_FOUND` e `INVALID_ID` muestran "No encontrada", con un enlace al listado.
 
 #### HU-06 · Ver el historial — S · CU-06
 
@@ -529,12 +529,12 @@ Una historia está terminada cuando:
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
-| H1 · Sesión y consulta | HU-01, HU-02, HU-03 y HU-04 | Hecho |
-| H1 · Sesión y consulta | HU-05, HU-06 | Pendiente |
+| H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04 y HU-05 | Hecho |
+| H1 · Sesión y consulta | HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado ya sigue su maqueta (HU-03); la del detalle llega con HU-05. El dibujo de la notebook ya está, pero se usa desde HU-05. El detalle es provisorio: permite cambiar el estado y agregar o quitar repuestos, y el resto de sus acciones llega en H2.
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05) ya siguen sus maquetas. Las acciones del detalle son provisorias: permite cambiar el estado y agregar o quitar repuestos con formularios simples, que H2 reemplaza y completa.

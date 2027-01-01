@@ -126,7 +126,7 @@ describe('filtros', () => {
   it('al volver del detalle conserva los filtros y la página', async () => {
     const { router, url } = await open('/orders?status=LISTO&page=2');
     fireEvent.click(await screen.findByRole('link', { name: 'Dell Latitude 5420' }));
-    await screen.findByRole('heading', { name: /Orden 128/ });
+    await screen.findByRole('heading', { name: 'Dell Latitude 5420' });
     act(() => void router.navigate(-1));
     await screen.findByText('21 a 40 de 45');
     expect(url()).toBe('?status=LISTO&page=2');

@@ -35,7 +35,7 @@ export function ChangeStatusForm({ order }: { order: Order }) {
       component="form"
       onSubmit={onSubmit}
       noValidate
-      sx={{ mb: 5, display: 'grid', gap: 2 }}
+      sx={{ display: 'grid', gap: 2 }}
     >
       <Typography variant="h3" component="h2">
         {t.changeStatusTitle}
@@ -64,7 +64,12 @@ export function ChangeStatusForm({ order }: { order: Order }) {
         error={submitted && notesInvalid}
         helperText={submitted && notesInvalid ? t.invalidNotes : undefined}
       />
-      <Button type="submit" variant="contained" disabled={isLoading}>
+      <Button
+        type="submit"
+        variant="contained"
+        disabled={isLoading}
+        sx={{ justifySelf: 'start' }}
+      >
         {t.changeStatusBtn}
       </Button>
     </Box>

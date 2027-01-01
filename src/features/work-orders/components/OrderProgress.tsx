@@ -35,7 +35,7 @@ export function OrderStatusCell({ status }: { status: OrderStatus }) {
 
 /** Versión completa: cada tramo con su nombre. Para el detalle. */
 export function OrderProgress({ status }: { status: OrderStatus }) {
-  const { stages } = useTranslation('orders');
+  const t = useTranslation('orders');
   const { reached, color } = ORDER_STATUS_STYLE[status];
   return (
     <Box
@@ -63,7 +63,8 @@ export function OrderProgress({ status }: { status: OrderStatus }) {
                 fontWeight: current ? 600 : 400,
               }}
             >
-              {stages[i]}
+              {/* Comparte tramo con la reparación: sin el nombre, solo cambiaría el color. */}
+              {current && status === 'ESPERANDO_REPUESTO' ? t.status[status] : t.stages[i]}
             </Typography>
           </Box>
         );
