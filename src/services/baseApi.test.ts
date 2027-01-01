@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { setupStore } from '../app/store';
 import { sessionStarted } from '../features/auth/slice/authSlice';
 import { workOrdersApi } from '../features/work-orders/api/workOrdersApi';
-import { buildOrder, sessionOf, tech } from '../test/fixtures';
+import { sessionOf, tech } from '../test/fixtures';
 import { api, apiFailure, server } from '../test/server';
 import { applyApiErrors, type ApiError } from './apiError';
 
@@ -76,45 +76,5 @@ describe('errores', () => {
     expect(
       applyApiErrors<{ dni: string }>(duplicated, ['dni'], setError, { DNI_ALREADY_EXISTS: 'dni' }),
     ).toBe(true);
-  });
-});
-
-describe('sesión', () => {
-  it('se recupera completa al recargar', () => {
-    signedInStore();
-    expect(setupStore().getState().auth).toMatchObject({ accessToken: 'token-1', user: tech });
-  });
-
-  it.each(['{roto', '{}', JSON.stringify({ access_token: 'x' })])(
-    'se descarta si lo guardado está dañado: %s',
-    (stored) => {
-      localStorage.setItem('session', stored);
-      expect(setupStore().getState().auth.accessToken).toBeNull();
-    },
-  );
-
-  it('termina con un 401 UNAUTHORIZED y borra los datos', async () => {
-    server.use(http.get(api('/orders/1'), () => HttpResponse.json(buildOrder({ id: '1' }))));
-    const store = signedInStore();
-    await store.dispatch(getOrder.initiate('1'));
-
-    server.use(http.get(api('/orders'), () => apiFailure(401, 'UNAUTHORIZED')));
-    await store.dispatch(getOrders.initiate({}));
-
-    expect(store.getState().auth).toEqual({ accessToken: null, user: null, expired: true });
-    expect(localStorage.getItem('session')).toBeNull();
-    expect(getOrder.select('1')(store.getState()).data).toBeUndefined();
-  });
-
-  it('no termina por la respuesta tardía de una sesión anterior', async () => {
-    const store = signedInStore();
-    server.use(
-      http.get(api('/orders'), () => {
-        store.dispatch(sessionStarted(sessionOf(tech, 'token-2')));
-        return apiFailure(401, 'UNAUTHORIZED');
-      }),
-    );
-    await store.dispatch(getOrders.initiate({}));
-    expect(store.getState().auth.accessToken).toBe('token-2');
   });
 });

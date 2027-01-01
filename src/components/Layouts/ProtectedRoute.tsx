@@ -7,10 +7,12 @@ import { wantedState } from '../../features/auth/wantedPath';
 export function ProtectedRoute() {
   const location = useLocation();
   const isAuthenticated = useAppSelector((state) => state.auth.accessToken !== null);
+  const userId = useAppSelector((state) => state.auth.user?.id);
   const expired = useAppSelector((state) => state.auth.expired);
   const [hadSession] = useState(isAuthenticated);
 
-  if (isAuthenticated) return <Outlet />;
+  // La clave descarta filtros y formularios a medio llenar si cambia la cuenta.
+  if (isAuthenticated) return <Outlet key={userId} />;
 
   // Quien cierra su sesión no dejó nada pendiente: la próxima persona empieza en el inicio.
   const signedOut = hadSession && !expired;

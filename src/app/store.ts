@@ -25,7 +25,14 @@ export function setupStore() {
 
   sessionListener.startListening({
     actionCreator: sessionStarted,
-    effect: ({ payload }) => saveSession(payload),
+    effect: ({ payload }, { dispatch, getOriginalState }) => {
+      const previousUser = (getOriginalState() as RootState).auth.user;
+      saveSession(payload);
+      // Otra cuenta ingresó desde otra pestaña, sin que esta pasara por la salida.
+      if (previousUser && previousUser.id !== payload.user.id) {
+        dispatch(baseApi.util.resetApiState());
+      }
+    },
   });
   sessionListener.startListening({
     matcher: isAnyOf(logout, sessionExpired),
