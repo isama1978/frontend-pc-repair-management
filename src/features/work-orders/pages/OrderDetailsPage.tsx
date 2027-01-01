@@ -16,7 +16,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 import { useAppSelector } from '../../../app/hooks';
 import { uiDictionaries } from '../../../config/i18nDictionaries';
 import { useErrorMessage } from '../../../config/useErrorMessage';
@@ -27,6 +27,7 @@ import {
 } from '../api/workOrdersApi';
 import { AddPartForm } from '../components/AddPartForm';
 import { ChangeStatusForm } from '../components/ChangeStatusForm';
+import { OrderProgress } from '../components/OrderProgress';
 import { canChangeParts, canModifyOrder, NEXT_STATUSES } from '../domain/orderRules';
 
 /**
@@ -76,9 +77,9 @@ export const OrderDetailsPage: React.FC = () => {
   ];
 
   return (
-    <Grid container spacing={3}>
+    <Grid container spacing={5}>
       <Grid size={12}>
-        <Typography variant="h5" component="h1" sx={{ fontWeight: 'bold' }}>
+        <Typography variant="h2" component="h1">
           {t.orderDetailTitle} {order.folio} · {t.status[order.status]}
         </Typography>
         {!canModify && (
@@ -88,12 +89,18 @@ export const OrderDetailsPage: React.FC = () => {
         )}
       </Grid>
 
+      {order.status !== 'CANCELADO' && (
+        <Grid size={12}>
+          <OrderProgress status={order.status} />
+        </Grid>
+      )}
+
       <Grid size={{ xs: 12, md: 8 }}>
-        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Box sx={{ mb: 5 }}>
           <Grid container spacing={2} component="dl" sx={{ m: 0 }}>
             {facts.map(([label, value]) => (
               <Grid key={label} size={{ xs: 12, sm: 6 }}>
-                <Typography component="dt" variant="subtitle2" color="text.secondary">
+                <Typography component="dt" variant="body2" color="textSecondary">
                   {label}
                 </Typography>
                 <Typography component="dd" sx={{ m: 0 }}>
@@ -102,13 +109,12 @@ export const OrderDetailsPage: React.FC = () => {
               </Grid>
             ))}
           </Grid>
-        </Paper>
+        </Box>
 
-        <Paper elevation={2} sx={{ p: 3 }}>
-          <Typography variant="h6" component="h2">
+        <section>
+          <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
             {t.orderPartsTitle}
           </Typography>
-          <Divider sx={{ my: 2 }} />
 
           {partsEnabled && <AddPartForm orderId={order.id} />}
           {removal.error && (
@@ -118,10 +124,10 @@ export const OrderDetailsPage: React.FC = () => {
           )}
 
           {order.parts.length === 0 ? (
-            <Typography color="text.secondary">{t.noParts}</Typography>
+            <Typography color="textSecondary">{t.noParts}</Typography>
           ) : (
             <TableContainer>
-              <Table size="small">
+              <Table>
                 <TableHead>
                   <TableRow>
                     <TableCell>{t.thPart}</TableCell>
@@ -146,7 +152,7 @@ export const OrderDetailsPage: React.FC = () => {
                             disabled={removal.isLoading}
                             onClick={() => void removePart({ id: order.id, orderPartId: part.id })}
                           >
-                            <DeleteIcon />
+                            <DeleteOutlined fontSize="small" />
                           </IconButton>
                         </TableCell>
                       )}
@@ -156,20 +162,23 @@ export const OrderDetailsPage: React.FC = () => {
               </Table>
             </TableContainer>
           )}
-        </Paper>
+        </section>
       </Grid>
 
       <Grid size={{ xs: 12, md: 4 }}>
-        <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-          <Typography variant="h6" component="h2" gutterBottom>
+        <Paper sx={{ p: 3.5, mb: 5 }}>
+          <Typography variant="h3" component="h2" gutterBottom>
             {t.summaryTitle}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {t.laborCost}: ${order.laborCost}
           </Typography>
-          <Divider sx={{ my: 1 }} />
-          <Typography variant="h5" component="p" sx={{ fontWeight: 'bold' }}>
-            {t.thTotal}: ${order.totalAmount}
+          <Divider sx={{ my: 2 }} />
+          <Typography variant="body2" color="textSecondary">
+            {t.thTotal}
+          </Typography>
+          <Typography variant="amount" component="p" sx={{ mt: 1 }}>
+            ${order.totalAmount}
           </Typography>
         </Paper>
 
@@ -178,21 +187,20 @@ export const OrderDetailsPage: React.FC = () => {
           <ChangeStatusForm key={order.status} order={order} />
         )}
 
-        <Paper elevation={2} sx={{ p: 3 }}>
-          <Typography variant="h6" component="h2">
+        <section>
+          <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
             {t.historyTitle}
           </Typography>
-          <Divider sx={{ my: 1 }} />
           {history.error && <Alert severity="error">{errorMessage(history.error)}</Alert>}
           {history.data?.map((entry) => (
             <Box key={entry.id} sx={{ mb: 2 }}>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" color="textSecondary">
                 {new Date(entry.createdAt).toLocaleString(language)} · {t.status[entry.newStatus]}
               </Typography>
               <Typography variant="body2">{entry.notes}</Typography>
             </Box>
           ))}
-        </Paper>
+        </section>
       </Grid>
     </Grid>
   );

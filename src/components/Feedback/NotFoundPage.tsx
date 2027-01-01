@@ -11,11 +11,11 @@ export const NotFoundPage: React.FC = () => {
 
   return (
     <Container component="main" maxWidth="sm" sx={{ py: 8 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
+      <Typography variant="h1" gutterBottom>
         {t.title}
       </Typography>
-      <Typography sx={{ mb: 3 }}>{t.description}</Typography>
-      <Button component={Link} to="/" replace variant="contained" sx={{ minHeight: 44 }}>
+      <Typography variant="lead" sx={{ mb: 4 }}>{t.description}</Typography>
+      <Button component={Link} to="/" replace variant="contained">
         {t.goHome}
       </Button>
     </Container>

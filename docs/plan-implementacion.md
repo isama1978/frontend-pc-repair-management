@@ -174,15 +174,15 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 - [x] El router usa `import.meta.env.BASE_URL` como `basename`.
 - [x] El pipeline genera `404.html` a partir de `index.html`.
-- [ ] En el sitio publicado, recargar `/orders` o abrir un enlace directo muestra la app.
+- [x] En el sitio publicado, recargar `/orders` o abrir un enlace directo muestra la app.
 - [x] Una ruta inexistente muestra "No encontrado" en lugar de redirigir en silencio.
 
 #### HT-03 · Tema Ciruela — M
 
-- [ ] Están los archivos de la sección 9 de la guía de estilos, las dos fuentes y el script que evita el destello.
-- [ ] `App.tsx` ya no crea un tema, y `uiSlice` ya no guarda el modo.
-- [ ] El modo sigue al dispositivo, se puede alternar y se conserva al recargar.
-- [ ] No queda ningún color hexadecimal fuera de `theme/` e `index.html`.
+- [x] Están los archivos de la sección 9 de la guía de estilos, las dos fuentes y el script que evita el destello.
+- [x] `App.tsx` ya no crea un tema, y `uiSlice` ya no guarda el modo.
+- [x] El modo sigue al dispositivo, se puede alternar y se conserva al recargar.
+- [x] No queda ningún color hexadecimal fuera de `theme/` e `index.html`.
 
 #### HT-04 · Conexión con la API — L
 
@@ -525,8 +525,8 @@ Una historia está terminada cuando:
 |---|---|---|
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
-| H0 · Base | HT-02 | Hecho. Falta comprobar los enlaces directos en el sitio publicado |
-| H0 · Base | HT-03, HT-05, HT-06 | Pendiente |
+| H0 · Base | HT-02 y HT-03 | Hecho |
+| H0 · Base | HT-05, HT-06 | Pendiente |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
@@ -534,4 +534,4 @@ Una historia está terminada cuando:
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, todavía con el diseño anterior. El detalle es provisorio: permite cambiar el estado y agregar o quitar repuestos, y el resto de sus acciones llega en H2.
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. Las maquetas completas llegan con HU-03 y HU-05; hasta entonces, en pantallas angostas la tabla de órdenes se desplaza dentro de su espacio. El dibujo de la notebook ya está, pero se usa desde HU-05. El detalle es provisorio: permite cambiar el estado y agregar o quitar repuestos, y el resto de sus acciones llega en H2.
