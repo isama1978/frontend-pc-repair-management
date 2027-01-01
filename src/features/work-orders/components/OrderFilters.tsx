@@ -16,16 +16,25 @@ import { useTranslation } from '../../../i18n/useTranslation';
 import { ORDER_STATUSES } from '../domain/orderRules';
 import type { OrdersView, SearchField, useOrderFilters } from '../pages/useOrderFilters';
 import type { OrderStatus } from '../types';
+import { TechnicianSelect } from './TechnicianSelect';
 
 type OrderFiltersProps = Pick<
   ReturnType<typeof useOrderFilters>,
-  'filters' | 'setView' | 'setFilters' | 'setSearch' | 'clearFilters'
+  | 'filters'
+  | 'canFilterByTechnician'
+  | 'setView'
+  | 'setTechnician'
+  | 'setFilters'
+  | 'setSearch'
+  | 'clearFilters'
 >;
 
-/** En pantallas angostas, el estado y las fechas se agrupan en un panel. */
+/** En pantallas angostas, los filtros, salvo la búsqueda, se agrupan en un panel. */
 export function OrderFilters({
   filters,
+  canFilterByTechnician,
   setView,
+  setTechnician,
   setFilters,
   setSearch,
   clearFilters,
@@ -33,7 +42,12 @@ export function OrderFilters({
   const t = useTranslation('orders');
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const inPanel = [filters.status, filters.from, filters.to].filter(Boolean).length;
+  const inPanel = [
+    filters.technicianId,
+    filters.status,
+    filters.from,
+    filters.to,
+  ].filter(Boolean).length;
   const invertedDates = !!filters.from && !!filters.to && filters.from > filters.to;
 
   return (
@@ -74,11 +88,22 @@ export function OrderFilters({
         id={panelId}
         sx={{
           display: { xs: open ? 'grid' : 'none', md: 'grid' },
-          gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)', md: '190px 150px 150px' },
+          gridTemplateColumns: {
+            xs: '1fr 1fr',
+            sm: canFilterByTechnician ? '1fr 1fr' : 'repeat(3, 1fr)',
+            md: canFilterByTechnician ? '220px 190px 150px 150px' : '190px 150px 150px',
+          },
           gap: { xs: 2, md: 3 },
           width: { xs: '100%', md: 'auto' },
         }}
       >
+        {canFilterByTechnician && (
+          <TechnicianSelect
+            value={filters.technicianId}
+            onChange={setTechnician}
+            sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}
+          />
+        )}
         <TextField
           select
           id="status"
@@ -114,6 +139,8 @@ export function OrderFilters({
         field={filters.searchField}
         value={filters.search}
         onSearch={setSearch}
+        // Con el filtro por técnico no entra en la misma línea: empieza la siguiente.
+        alignEnd={!canFilterByTechnician}
       />
 
       {(inPanel > 0 || filters.search) && (
@@ -129,10 +156,11 @@ interface SearchFormProps {
   field: SearchField;
   value: string;
   onSearch: (field: SearchField, value: string) => void;
+  alignEnd: boolean;
 }
 
 /** La API busca el valor exacto: se consulta al enviar, no con cada tecla. */
-function SearchForm({ field: searchedField, value, onSearch }: SearchFormProps) {
+function SearchForm({ field: searchedField, value, onSearch, alignEnd }: SearchFormProps) {
   const t = useTranslation('orders');
   const [field, setField] = useState(searchedField);
   const [text, setText] = useState(value);
@@ -154,7 +182,7 @@ function SearchForm({ field: searchedField, value, onSearch }: SearchFormProps) 
       component="form"
       role="search"
       onSubmit={onSubmit}
-      sx={{ display: 'flex', gap: 2, width: { xs: '100%', md: 380 }, ml: { md: 'auto' } }}
+      sx={{ display: 'flex', gap: 2, width: { xs: '100%', md: 380 }, ml: { md: alignEnd ? 'auto' : 0 } }}
     >
       <TextField
         select

@@ -249,8 +249,8 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 **Como** administrador, **quiero** filtrar las órdenes por técnico **para** seguir el trabajo de cada uno.
 
-- [ ] Solo ADMIN ve el filtro. Un TECH nunca llama a `/users`.
-- [ ] Incluye a los técnicos desactivados, identificados como tales, y a los administradores, que también pueden tener órdenes.
+- [x] Solo ADMIN ve el filtro. Un TECH nunca llama a `/users`.
+- [x] Incluye a los técnicos desactivados, identificados como tales, y a los administradores, que también pueden tener órdenes.
 
 #### HU-05 · Ver el detalle de una orden — M · CU-06
 
@@ -529,8 +529,8 @@ Una historia está terminada cuando:
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
-| H1 · Sesión y consulta | HU-01, HU-02 y HU-03 | Hecho |
-| H1 · Sesión y consulta | HU-04, HU-05, HU-06 | Pendiente |
+| H1 · Sesión y consulta | HU-01, HU-02, HU-03 y HU-04 | Hecho |
+| H1 · Sesión y consulta | HU-05, HU-06 | Pendiente |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
