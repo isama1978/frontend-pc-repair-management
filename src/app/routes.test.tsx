@@ -47,6 +47,17 @@ describe('ingreso', () => {
   });
 });
 
+describe('dirección inexistente', () => {
+  it('lo avisa sin redirigir y ofrece ir al inicio', async () => {
+    const { router } = renderApp('/no-existe');
+    expect(await screen.findByRole('heading', { name: 'No encontrado' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/no-existe');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Ir al inicio' }));
+    expect(await screen.findByLabelText(/Correo/)).toBeInTheDocument();
+  });
+});
+
 describe('listado de órdenes', () => {
   it('un técnico empieza en las suyas y puede ver todas', async () => {
     const searches: string[] = [];

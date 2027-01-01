@@ -6,6 +6,11 @@ const es = {
     unexpected: "Ocurrió un error inesperado.",
     reference: "Referencia",
   },
+  notFound: {
+    title: "No encontrado",
+    description: "Esta dirección no existe. Puede que el enlace esté incompleto o mal escrito.",
+    goHome: "Ir al inicio",
+  },
   login: {
     subtitle: "Panel Técnico de Administración",
     email: "Correo Electrónico",
@@ -93,6 +98,11 @@ const en: typeof es = {
     network: "Could not reach the server. Check your connection and try again.",
     unexpected: "An unexpected error occurred.",
     reference: "Reference",
+  },
+  notFound: {
+    title: "Not found",
+    description: "This address does not exist. The link may be incomplete or mistyped.",
+    goHome: "Go to home",
   },
   login: {
     subtitle: "Technical Administration Panel",

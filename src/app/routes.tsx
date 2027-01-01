@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router-dom";
 import { LoginForm } from "../features/auth/components/LoginForm";
+import { NotFoundPage } from "../components/Feedback/NotFoundPage";
 import { ProtectedRoute } from "../components/Layouts/ProtectedRoute";
 import { DashboardLayout } from "../components/Layouts/DashboardLayout";
 import { OrdersPage } from "../features/work-orders/pages/OrdersPage";
@@ -34,11 +35,11 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  // Captura cualquier ruta inexistente y la manda al login o inicio
   {
     path: "*",
-    element: <Navigate to="/" replace />,
+    element: <NotFoundPage />,
   },
 ];
 
-export const router = createBrowserRouter(routes);
+// En GitHub Pages la app vive en una subcarpeta: es el `base` de vite.config.ts
+export const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
