@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { useAppSelector } from '../../../app/hooks';
@@ -8,10 +10,11 @@ import { useTranslation } from '../../../i18n/useTranslation';
 import { useEditMode } from '../../../utils/useEditMode';
 import { useFormat } from '../../../utils/useFormat';
 import { isItemMissing, useGetInventoryItemQuery } from '../api/inventoryApi';
+import { AdjustStockDialog } from '../components/AdjustStockDialog';
 import { EditPartForm } from '../components/EditPartForm';
 import { PartMovements } from '../components/PartMovements';
 import { StockNotice } from '../components/StockNotice';
-import type { InventoryItem } from '../types';
+import type { InventoryItem, StockAdjustment } from '../types';
 
 export function PartDetailsPage() {
   const { id = '' } = useParams<{ id: string }>();
@@ -39,6 +42,13 @@ function PartDetails({ part }: { part: InventoryItem }) {
   const format = useFormat();
   const isAdmin = useAppSelector((state) => state.auth.user?.role === 'ADMIN');
   const { isEditing, titleRef, openEdit, closeEdit } = useEditMode(isAdmin);
+
+  const [adjusting, setAdjusting] = useState<StockAdjustment | null>(null);
+  const closeAdjust = () => {
+    flushSync(() => setAdjusting(null));
+    // Si lo retiraron, el botón que lo abrió ya no está.
+    if (!part.isActive) titleRef.current?.focus();
+  };
 
   if (isEditing) {
     return (
@@ -69,9 +79,22 @@ function PartDetails({ part }: { part: InventoryItem }) {
           </Typography>
         )}
         {isAdmin && (
-          <Button variant="outlined" onClick={openEdit} sx={{ mt: 3 }}>
-            {t.edit}
-          </Button>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 3 }}>
+            {/* De un retirado no se ajusta el stock: la API lo rechaza. */}
+            {part.isActive && (
+              <>
+                <Button variant="contained" onClick={() => setAdjusting('increase')}>
+                  {t.increase}
+                </Button>
+                <Button variant="outlined" onClick={() => setAdjusting('decrease')}>
+                  {t.decrease}
+                </Button>
+              </>
+            )}
+            <Button variant={part.isActive ? 'text' : 'outlined'} onClick={openEdit}>
+              {t.edit}
+            </Button>
+          </Box>
         )}
       </div>
       <FactList
@@ -92,6 +115,10 @@ function PartDetails({ part }: { part: InventoryItem }) {
         ]}
       />
       <PartMovements partId={part.id} />
+
+      {adjusting && (
+        <AdjustStockDialog part={part} kind={adjusting} onClose={closeAdjust} />
+      )}
     </Box>
   );
 }

@@ -28,6 +28,16 @@ export interface CreateInventoryItemRequest {
 /** Solo lo que cambia. */
 export type UpdateInventoryItemRequest = Partial<Omit<CreateInventoryItemRequest, 'stock'>>;
 
+/** Ingreso o egreso manual. */
+export type StockAdjustment = 'increase' | 'decrease';
+
+export interface AdjustStockRequest {
+  /** Entera, 1 o más. */
+  quantity: number;
+  /** De 5 a 500 caracteres. */
+  reason: string;
+}
+
 export interface InventoryQuery extends PageQuery {
   /** Parte del SKU o del nombre. */
   search?: string;
