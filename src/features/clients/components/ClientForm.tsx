@@ -3,12 +3,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Box, Button, TextField } from '@mui/material';
 import * as z from 'zod';
+import { useFieldStatus } from '../../../components/Form/useFieldStatus';
 import { useErrorMessage } from '../../../config/useErrorMessage';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { applyApiErrors, isApiError } from '../../../services/apiError';
 
 /** Largos máximos de la API. */
-const MAX = { fullname: 255, dni: 40, phone: 20, email: 255 } as const;
+const MAX = { fullname: 255, dni: 40, phone: 20, email: 255, address: undefined, notes: undefined };
 
 const schema = z.object({
   fullname: z.string().trim().min(1).max(MAX.fullname),
@@ -56,6 +57,7 @@ export function ClientForm({
   const t = useTranslation('clients');
   const common = useTranslation('common');
   const errorMessage = useErrorMessage();
+  const fieldStatus = useFieldStatus();
   const [generalError, setGeneralError] = useState<unknown>();
   const [takenDni, setTakenDni] = useState<string>();
   const {
@@ -82,16 +84,11 @@ export function ClientForm({
     setGeneralError(error);
   };
 
-  const field = (name: keyof ClientFields, invalid?: string) => {
-    const error = errors[name];
-    const text =
-      error?.type === 'server'
-        ? error.message
-        : error?.type === 'too_big' && name in MAX
-          ? common.tooLong(MAX[name as keyof typeof MAX])
-          : invalid;
-    return { ...register(name), id: `client-${name}`, error: !!error, helperText: error && text };
-  };
+  const field = (name: keyof ClientFields, invalid?: string) => ({
+    ...register(name),
+    id: `client-${name}`,
+    ...fieldStatus(errors[name], { invalid, max: MAX[name] }),
+  });
 
   return (
     <Box

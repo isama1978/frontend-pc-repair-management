@@ -1,39 +1,32 @@
-import { useState, type FocusEvent, type ChangeEvent } from 'react';
-import { useController, useForm, useWatch } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, InputAdornment, TextField, Typography } from '@mui/material';
 import * as z from 'zod';
 import { useAppSelector } from '../../../app/hooks';
 import { ConfirmDialog } from '../../../components/Feedback/ConfirmDialog';
 import { useNotify } from '../../../components/Feedback/useNotify';
+import { DayField } from '../../../components/Form/DayField';
+import { optionalDay } from '../../../components/Form/optionalDay';
+import { useFieldStatus } from '../../../components/Form/useFieldStatus';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { applyApiErrors, isApiError } from '../../../services/apiError';
 import { parseAmount } from '../../../utils/amount';
-import { isDay } from '../../../utils/dayRange';
 import { isOutdatedOrder, useUpdateOrderMutation } from '../api/workOrdersApi';
+import { EQUIPMENT_MAX, equipmentShape } from '../domain/equipment';
 import { orderChanges, toOrderEdit } from '../domain/orderEdit';
 import type { Order } from '../types';
 
-/** Largos máximos de la API. */
-const MAX = { equipmentType: 50, brand: 50, model: 50, serialNumber: 100 } as const;
-
 const schema = z.object({
-  equipmentType: z.string().trim().min(1).max(MAX.equipmentType),
-  brand: z.string().trim().min(1).max(MAX.brand),
-  model: z.string().trim().max(MAX.model),
-  serialNumber: z.string().trim().max(MAX.serialNumber),
-  aestheticCondition: z.string(),
+  ...equipmentShape,
   technicalDiagnosis: z.string(),
   laborCost: z.string().refine((text) => parseAmount(text) !== undefined),
-  deliveryDate: z.string().refine((day) => day === '' || isDay(day)),
+  deliveryDate: optionalDay,
   notes: z.string().trim().min(5),
 });
 
 type FormValues = z.infer<typeof schema>;
 const FIELDS = Object.keys(schema.shape) as (keyof FormValues)[];
-
-/** Una fecha a medio escribir: el navegador la informa vacía, como si se la hubiera borrado. */
-const INCOMPLETE = 'incompleta';
 
 const fullRow = { gridColumn: '1 / -1' } as const;
 
@@ -56,6 +49,7 @@ export function EditOrderDialog({
   const t = useTranslation('orders');
   const common = useTranslation('common');
   const notify = useNotify();
+  const fieldStatus = useFieldStatus();
   const language = useAppSelector((state) => state.ui.language);
   // Se compara con lo que había al abrir, aunque la orden se recargue por detrás.
   const [opened] = useState(order);
@@ -72,7 +66,6 @@ export function EditOrderDialog({
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues });
   const values: FormValues = { ...defaultValues, ...useWatch({ control }) };
-  const { field: day } = useController({ control, name: 'deliveryDate' });
 
   const hasChanges = Object.keys(orderChanges(opened, values)).length > 0;
   const close = () =>
@@ -100,21 +93,10 @@ export function EditOrderDialog({
   };
 
   /** Lo que se repite en cada campo: nombre, error y su explicación. */
-  const field = (name: keyof FormValues, invalid?: string, help?: string) => {
-    const error = errors[name];
-    const text =
-      error?.type === 'server'
-        ? error.message
-        : error?.type === 'too_big' && name in MAX
-          ? common.tooLong(MAX[name as keyof typeof MAX])
-          : invalid;
-    return { id: `edit-${name}`, error: !!error, helperText: error ? text : help };
-  };
-
-  const onDayChange = ({
-    target,
-  }: ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | FocusEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    day.onChange(target.validity.badInput ? INCOMPLETE : target.value);
+  const field = (name: keyof FormValues, invalid?: string, help?: string) => ({
+    id: `edit-${name}`,
+    ...fieldStatus(errors[name], { invalid, help, max: EQUIPMENT_MAX[name] }),
+  });
 
   return (
     <>
@@ -174,17 +156,11 @@ export function EditOrderDialog({
               input: { startAdornment: <InputAdornment position="start">$</InputAdornment> },
             }}
           />
-          <TextField
+          <DayField
+            control={control}
+            name="deliveryDate"
             {...field('deliveryDate', t.invalidDate)}
-            type="date"
             label={t.deliveryDate}
-            name={day.name}
-            inputRef={day.ref}
-            defaultValue={defaultValues.deliveryDate}
-            onChange={onDayChange}
-            // Al empezar a escribir una fecha no hay evento de cambio: se revisa al salir.
-            onBlur={onDayChange}
-            slotProps={{ inputLabel: { shrink: true } }}
           />
           <TextField
             {...register('equipmentType')}
