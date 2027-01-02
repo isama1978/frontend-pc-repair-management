@@ -1,4 +1,14 @@
 const es = {
+  edit: 'Editar datos',
+  saveChanges: 'Guardar cambios',
+  changesSaved: 'Cambios guardados.',
+  newOrder: 'Nueva orden',
+  orders: 'Órdenes',
+  noOrders: 'Todavía no tiene órdenes.',
+  emptyOrdersPage: 'Esta página no tiene órdenes.',
+  notFoundTitle: 'No encontrado',
+  notFoundDescription: 'Este cliente no existe. Puede que el enlace esté incompleto.',
+  goToClients: 'Ver los clientes',
   title: 'Clientes',
   newClient: 'Nuevo cliente',
   thName: 'Nombre',
@@ -30,6 +40,16 @@ const es = {
 };
 
 const en: typeof es = {
+  edit: 'Edit details',
+  saveChanges: 'Save changes',
+  changesSaved: 'Changes saved.',
+  newOrder: 'New order',
+  orders: 'Orders',
+  noOrders: 'No orders yet.',
+  emptyOrdersPage: 'This page has no orders.',
+  notFoundTitle: 'Not found',
+  notFoundDescription: 'This client does not exist. The link may be incomplete.',
+  goToClients: 'View clients',
   title: 'Clients',
   newClient: 'New client',
   thName: 'Name',

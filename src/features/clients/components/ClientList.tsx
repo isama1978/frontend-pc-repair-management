@@ -9,6 +9,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
+import { RowLink } from '../../../components/Page/RowLink';
 import { useTranslation } from '../../../i18n/useTranslation';
 import type { Client } from '../types';
 import { ClientSummary } from './ClientSearch';
@@ -41,11 +42,9 @@ function ClientsTable({ clients }: { clients: Client[] }) {
       </TableHead>
       <TableBody>
         {clients.map((client) => (
-          <TableRow key={client.id}>
+          <TableRow key={client.id} hover sx={{ position: 'relative' }}>
             <TableCell>
-              <Typography variant="subtitle1" component="span">
-                {client.fullname}
-              </Typography>
+              <RowLink to={`/clients/${client.id}`}>{client.fullname}</RowLink>
             </TableCell>
             <TableCell>{client.dni}</TableCell>
             <TableCell>{optional(client.phone)}</TableCell>
@@ -69,9 +68,15 @@ function StackedClients({ clients }: { clients: Client[] }) {
         <Box
           component="li"
           key={client.id}
-          sx={{ py: 2, borderBottom: 1, borderColor: 'divider', overflowWrap: 'anywhere' }}
+          sx={{
+            position: 'relative',
+            py: 2,
+            borderBottom: 1,
+            borderColor: 'divider',
+            overflowWrap: 'anywhere',
+          }}
         >
-          <ClientSummary client={client} />
+          <ClientSummary client={client} to={`/clients/${client.id}`} />
           <Typography variant="body2" color="textSecondary">
             {client.email || t.noEmail}
           </Typography>

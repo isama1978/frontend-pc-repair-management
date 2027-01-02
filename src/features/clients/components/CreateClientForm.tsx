@@ -1,10 +1,9 @@
-import { Alert, Box, Button } from '@mui/material';
 import { useNotify } from '../../../components/Feedback/useNotify';
 import { useTranslation } from '../../../i18n/useTranslation';
-import { useCreateClientMutation, useGetClientsQuery } from '../api/clientsApi';
+import { useCreateClientMutation } from '../api/clientsApi';
 import type { Client } from '../types';
 import { ClientForm, type ClientFields } from './ClientForm';
-import { ClientSummary } from './ClientSearch';
+import { ExistingClient } from './ExistingClient';
 
 interface CreateClientFormProps {
   /** Lo que se había buscado. */
@@ -49,36 +48,18 @@ export function CreateClientForm({
     return undefined;
   };
 
+  const initial = prefill(searched);
   return (
     <ClientForm
-      initial={prefill(searched)}
+      initial={initial}
+      focusOn={initial.fullname ? 'dni' : 'fullname'}
       submitLabel={t.create}
       isSaving={isLoading}
       onSave={onSave}
       onCancel={onCancel}
-      renderTaken={(dni) => <ExistingClient dni={dni} label={existingLabel ?? t.useExisting} onUse={onDone} />}
+      renderTaken={(dni) => (
+        <ExistingClient dni={dni} label={existingLabel ?? t.useExisting} onUse={onDone} />
+      )}
     />
-  );
-}
-
-interface ExistingClientProps {
-  dni: string;
-  label: string;
-  onUse: (client: Client) => void;
-}
-
-function ExistingClient({ dni, label, onUse }: ExistingClientProps) {
-  const t = useTranslation('clients');
-  const { currentData } = useGetClientsQuery({ dni });
-  const client = currentData?.items[0];
-  if (!client) return null;
-  return (
-    <Alert severity="info">
-      <Box sx={{ mb: 1 }}>{t.alreadyExists}</Box>
-      <ClientSummary client={client} />
-      <Button onClick={() => onUse(client)} sx={{ ml: -1, mt: 0.5 }}>
-        {label}
-      </Button>
-    </Alert>
   );
 }

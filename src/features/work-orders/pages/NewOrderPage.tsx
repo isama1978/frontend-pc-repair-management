@@ -6,15 +6,11 @@ import { Alert, Box, Button, Paper, Skeleton, Typography } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
 import { PageHeader } from '../../../components/Page/PageHeader';
 import { useTranslation } from '../../../i18n/useTranslation';
-import { isApiError } from '../../../services/apiError';
-import { useGetClientQuery } from '../../clients/api/clientsApi';
+import { isClientMissing, useGetClientQuery } from '../../clients/api/clientsApi';
 import { CreateClientForm } from '../../clients/components/CreateClientForm';
 import { ClientSearch, ClientSummary } from '../../clients/components/ClientSearch';
 import { EquipmentForm } from '../components/EquipmentForm';
 import { EMPTY_ORDER, newOrderSchema, type NewOrderFields } from '../domain/newOrder';
-
-/** `INVALID_ID`: lo que figura en la dirección ni siquiera es un id. */
-const NOT_FOUND_CODES = ['CLIENT_NOT_FOUND', 'INVALID_ID'];
 
 /**
  * Dos pasos: cliente y equipo. El cliente elegido queda en la dirección
@@ -33,8 +29,7 @@ export function NewOrderPage() {
   });
   const client = useGetClientQuery(clientId, { skip: !clientId });
 
-  const isMissing =
-    !!clientId && isApiError(client.error) && NOT_FOUND_CODES.includes(client.error.code);
+  const isMissing = !!clientId && isClientMissing(client.error);
   const isChoosing = !clientId || isMissing;
   const isCreating = isChoosing && params.has('newClient');
 

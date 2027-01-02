@@ -1,6 +1,11 @@
+import { isApiError } from '../../../services/apiError';
 import { baseApi } from '../../../services/baseApi';
 import type { Page } from '../../../services/types';
-import type { Client, ClientSearchQuery, ClientsQuery, CreateClientRequest } from '../types';
+import type { Client, ClientSearchQuery, ClientsQuery, CreateClientRequest, UpdateClientRequest } from '../types';
+
+/** `INVALID_ID`: lo que figura en la dirección ni siquiera es un id. */
+export const isClientMissing = (error: unknown) =>
+  isApiError(error) && ['CLIENT_NOT_FOUND', 'INVALID_ID'].includes(error.code);
 
 export const clientsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -46,6 +51,20 @@ export const clientsApi = baseApi.injectEndpoints({
       query: (data) => ({ url: '/clients', method: 'POST', data }),
       invalidatesTags: (_result, error) => (error ? [] : [{ type: 'Client', id: 'LIST' }]),
     }),
+    updateClient: build.mutation<Client, { id: string; data: UpdateClientRequest }>({
+      query: ({ id, data }) => ({ url: `/clients/${id}`, method: 'PATCH', data }),
+      onQueryStarted: async ({ id }, { dispatch, queryFulfilled }) => {
+        try {
+          const { data } = await queryFulfilled;
+          dispatch(clientsApi.util.updateQueryData('getClient', id, () => data));
+        } catch {
+          // La pantalla muestra el error de la mutación.
+        }
+      },
+      // Las órdenes muestran su nombre.
+      invalidatesTags: (_result, error) =>
+        error ? [] : [{ type: 'Client', id: 'LIST' }, 'Order'],
+    }),
   }),
 });
 
@@ -54,4 +73,5 @@ export const {
   useSearchClientsQuery,
   useGetClientQuery,
   useCreateClientMutation,
+  useUpdateClientMutation,
 } = clientsApi;

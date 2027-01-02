@@ -1,5 +1,6 @@
 import { Box, Button, ListItemButton, Skeleton, TextField, Typography } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
+import { RowLink } from '../../../components/Page/RowLink';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useClientSearch } from '../api/useClientSearch';
 import type { Client } from '../types';
@@ -93,13 +94,17 @@ function ClientOptions({ clients, onChoose }: ClientOptionsProps) {
 }
 
 /** Nombre, DNI y teléfono: alcanzan para distinguir homónimos. */
-export function ClientSummary({ client }: { client: Client }) {
+export function ClientSummary({ client, to }: { client: Client; to?: string }) {
   const t = useTranslation('clients');
   return (
     <Box component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-      <Typography component="span" variant="subtitle1" sx={{ display: 'block' }}>
-        {client.fullname}
-      </Typography>
+      {to ? (
+        <RowLink to={to}>{client.fullname}</RowLink>
+      ) : (
+        <Typography component="span" variant="subtitle1" sx={{ display: 'block' }}>
+          {client.fullname}
+        </Typography>
+      )}
       <Typography component="span" variant="body2" color="textSecondary" sx={{ display: 'block' }}>
         {t.dni} {client.dni} · {client.phone ? `${t.phoneShort} ${client.phone}` : t.noPhone}
       </Typography>

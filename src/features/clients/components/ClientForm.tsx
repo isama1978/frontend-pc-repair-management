@@ -37,6 +37,7 @@ const fullRow = { gridColumn: '1 / -1' } as const;
 
 interface ClientFormProps {
   initial?: Partial<ClientFields>;
+  focusOn?: 'fullname' | 'dni';
   submitLabel: string;
   /** Devuelve el error, si lo hubo: el formulario lo muestra donde corresponda. */
   onSave: (fields: ClientFields) => Promise<unknown>;
@@ -48,6 +49,7 @@ interface ClientFormProps {
 
 export function ClientForm({
   initial,
+  focusOn = 'fullname',
   submitLabel,
   onSave,
   onCancel,
@@ -111,14 +113,14 @@ export function ClientForm({
         {...field('fullname', common.requiredField)}
         label={t.fullname}
         required
-        autoFocus={!initial?.fullname}
+        autoFocus={focusOn === 'fullname'}
         sx={fullRow}
       />
       <TextField
         {...field('dni', common.requiredField)}
         label={t.dni}
         required
-        autoFocus={!!initial?.fullname}
+        autoFocus={focusOn === 'dni'}
       />
       <TextField
         {...field('phone', common.requiredField)}

@@ -1,7 +1,5 @@
-import { Link as RouterLink } from 'react-router-dom';
 import {
   Box,
-  Link,
   Table,
   TableBody,
   TableCell,
@@ -11,47 +9,32 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
+import { RowLink } from '../../../components/Page/RowLink';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useFormat } from '../../../utils/useFormat';
 import { isUnquoted } from '../domain/orderRules';
 import type { Order } from '../types';
 import { OrderStatusCell } from './OrderProgress';
 
-/** Tabla en escritorio; en pantallas angostas, filas apiladas con los mismos datos. */
-export function OrderList({ orders }: { orders: Order[] }) {
-  const theme = useTheme();
-  const isWide = useMediaQuery(theme.breakpoints.up('md'));
-  return isWide ? <OrdersTable orders={orders} /> : <StackedOrders orders={orders} />;
+interface OrderListProps {
+  orders: Order[];
+  /** En la ficha de un cliente, todas son suyas. */
+  hideClient?: boolean;
 }
 
-/**
- * Nombre del equipo, con el enlace a la orden. El enlace cubre toda la fila, que
- * tiene que ser `position: relative`: así sirve también para abrir otra pestaña.
- */
+/** Tabla en escritorio; en pantallas angostas, filas apiladas con los mismos datos. */
+export function OrderList(props: OrderListProps) {
+  const theme = useTheme();
+  const isWide = useMediaQuery(theme.breakpoints.up('md'));
+  return isWide ? <OrdersTable {...props} /> : <StackedOrders {...props} />;
+}
+
 function Equipment({ order }: { order: Order }) {
   return (
     <>
-      <Link
-        component={RouterLink}
-        to={`/orders/${order.id}`}
-        variant="subtitle1"
-        underline="none"
-        sx={{
-          color: 'text.primary',
-          overflowWrap: 'anywhere',
-          '&::after': { content: '""', position: 'absolute', inset: 0 },
-          '&:focus-visible': { outline: 'none' },
-          '&:focus-visible::after': {
-            // Con aire a los lados, para no pisar el folio ni el total.
-            inset: '0 -8px',
-            outline: '2px solid',
-            outlineColor: 'brand.accent',
-            outlineOffset: -2,
-          },
-        }}
-      >
+      <RowLink to={`/orders/${order.id}`}>
         {[order.brand, order.model].filter(Boolean).join(' ')}
-      </Link>
+      </RowLink>
       <Typography variant="body2" color="textSecondary">
         {order.equipmentType}
       </Typography>
@@ -86,7 +69,7 @@ function Total({ order }: { order: Order }) {
   );
 }
 
-function OrdersTable({ orders }: { orders: Order[] }) {
+function OrdersTable({ orders, hideClient }: OrderListProps) {
   const t = useTranslation('orders');
   const common = useTranslation('common');
   return (
@@ -95,7 +78,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
         <TableRow>
           <TableCell sx={{ width: '9%' }}>{t.thFolio}</TableCell>
           <TableCell sx={{ width: '29%' }}>{t.thEquipment}</TableCell>
-          <TableCell sx={{ width: '18%' }}>{t.client}</TableCell>
+          {!hideClient && <TableCell sx={{ width: '18%' }}>{t.client}</TableCell>}
           <TableCell sx={{ width: '19%' }}>{t.thStatus}</TableCell>
           <TableCell sx={{ width: '11%' }}>{t.thReceived}</TableCell>
           <TableCell sx={{ width: '14%' }} align="right">
@@ -112,7 +95,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
             <TableCell>
               <Equipment order={order} />
             </TableCell>
-            <TableCell>{order.client.fullName ?? common.noData}</TableCell>
+            {!hideClient && <TableCell>{order.client.fullName ?? common.noData}</TableCell>}
             <TableCell>
               <OrderStatusCell status={order.status} />
             </TableCell>
@@ -129,7 +112,7 @@ function OrdersTable({ orders }: { orders: Order[] }) {
   );
 }
 
-function StackedOrders({ orders }: { orders: Order[] }) {
+function StackedOrders({ orders, hideClient }: OrderListProps) {
   const t = useTranslation('orders');
   const common = useTranslation('common');
   return (
@@ -161,7 +144,7 @@ function StackedOrders({ orders }: { orders: Order[] }) {
             <OrderStatusCell status={order.status} />
           </Box>
           <div>
-            <div>{order.client.fullName ?? common.noData}</div>
+            {!hideClient && <div>{order.client.fullName ?? common.noData}</div>}
             <Typography variant="body2" color="textSecondary">
               {t.receivedOn} <Received order={order} />
             </Typography>

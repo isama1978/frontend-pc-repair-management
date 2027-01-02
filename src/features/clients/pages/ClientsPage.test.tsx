@@ -17,6 +17,10 @@ beforeEach(() => {
   clients = [bruno, clara];
   queries = [];
   server.use(
+    http.get(api('/orders'), () => HttpResponse.json({ items: [], total: 0, page: 1, limit: 20 })),
+    http.get(api('/clients/:id'), ({ params }) =>
+      HttpResponse.json(clients.find(({ id }) => id === params.id)),
+    ),
     http.get(api('/clients'), ({ request }) => {
       const params = new URL(request.url).searchParams;
       queries.push(params.toString());
@@ -112,7 +116,7 @@ it('explica cada lista vacía', async () => {
   expect(await screen.findByRole('link', { name: 'Crear el primer cliente' })).toBeInTheDocument();
 });
 
-it('registra al que no encuentra, con lo ya escrito, y lo muestra', async () => {
+it('registra al que no encuentra, con lo ya escrito, y abre su ficha', async () => {
   server.use(
     http.post(api('/clients'), async ({ request }) => {
       const created = buildClient({ ...((await request.json()) as Partial<Client>), id: 'c3' });
@@ -130,9 +134,9 @@ it('registra al que no encuentra, con lo ya escrito, y lo muestra', async () => 
   fireEvent.change(screen.getByLabelText(/DNI/), { target: { value: '99' } });
   fireEvent.change(screen.getByLabelText(/Teléfono/), { target: { value: '11' } });
   fireEvent.click(screen.getByRole('button', { name: 'Crear cliente' }));
-  await waitFor(() => expect(rows()).toEqual(['EvaDNI 99 · Tel. 11Sin correo']));
+  expect(await screen.findByRole('heading', { name: 'Eva' })).toBeInTheDocument();
   expect(screen.getByText('Cliente creado.')).toBeInTheDocument();
-  expect(router.state.location.search).toBe('?search=99');
+  expect(router.state.location.pathname).toBe('/clients/c3');
 });
 
 it('si el DNI ya existe, lleva a ese cliente', async () => {
@@ -147,5 +151,5 @@ it('si el DNI ya existe, lleva a ese cliente', async () => {
   }
   fireEvent.click(screen.getByRole('button', { name: 'Crear cliente' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Ver este cliente' }));
-  await waitFor(() => expect(rows()[0]).toContain('Clara'));
+  expect(await screen.findByRole('heading', { name: 'Clara Gómez' })).toBeInTheDocument();
 });

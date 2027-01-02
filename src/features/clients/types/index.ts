@@ -23,6 +23,12 @@ export interface CreateClientRequest {
   notes?: string;
 }
 
+/** Solo lo que cambia. null borra un dato opcional. */
+export type UpdateClientRequest = Partial<
+  Pick<CreateClientRequest, 'fullname' | 'phone' | 'dni'> &
+    Pick<Client, 'email' | 'address' | 'notes'>
+>;
+
 /** Una página de la búsqueda por nombre o DNI. Sin texto, todos. */
 export interface ClientSearchQuery extends Required<PageQuery> {
   search: string;
