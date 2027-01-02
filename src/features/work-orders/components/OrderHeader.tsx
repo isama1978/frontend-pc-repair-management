@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Alert, Box, Typography } from '@mui/material';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { visuallyHidden } from '../../../utils/visuallyHidden';
@@ -5,8 +6,14 @@ import { isLaptop } from '../domain/orderRules';
 import type { Order } from '../types';
 import { LaptopDrawing } from './LaptopDrawing';
 
-/** Folio, equipo y cliente, con el dibujo del equipo si hay lugar. */
-export function OrderHeader({ order, readOnly }: { order: Order; readOnly: boolean }) {
+interface OrderHeaderProps {
+  order: Order;
+  /** Sin acciones, avisa que la orden es solo de lectura. */
+  actions?: ReactNode;
+}
+
+/** Folio, equipo, cliente y acciones, con el dibujo del equipo si hay lugar. */
+export function OrderHeader({ order, actions }: OrderHeaderProps) {
   const t = useTranslation('orders');
   const { client, equipmentType, technician } = order;
 
@@ -25,7 +32,7 @@ export function OrderHeader({ order, readOnly }: { order: Order; readOnly: boole
         <Typography variant="lead" color="textSecondary">
           {client.fullName ? t.equipmentOf(equipmentType, client.fullName) : equipmentType}
         </Typography>
-        {readOnly && (
+        {actions ?? (
           <Alert severity="info" sx={{ mt: 3, maxWidth: 600 }}>
             {technician ? t.readOnly(technician.fullName) : t.readOnlyUnassigned}
           </Alert>
