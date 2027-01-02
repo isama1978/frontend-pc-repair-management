@@ -54,6 +54,20 @@ describe('marco', () => {
 });
 
 describe('listado de órdenes', () => {
+  it('lleva a crear una orden, también si no hay ninguna', async () => {
+    server.use(
+      http.get(api('/orders'), () =>
+        HttpResponse.json({ items: [], total: 0, page: 1, limit: 20 }),
+      ),
+    );
+    renderApp('/orders', admin);
+    expect(screen.getByRole('link', { name: 'Nueva orden' })).toHaveAttribute('href', '/orders/new');
+    expect(await screen.findByRole('link', { name: 'Crear la primera orden' })).toHaveAttribute(
+      'href',
+      '/orders/new',
+    );
+  });
+
   it('ofrece reintentar si falla y avisa si no hay resultados', async () => {
     let fail = true;
     server.use(

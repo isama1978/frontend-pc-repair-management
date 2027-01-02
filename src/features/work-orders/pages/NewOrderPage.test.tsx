@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Client } from '../../clients/types';
-import { buildClient, tech } from '../../../test/fixtures';
+import { buildClient, buildOrder, tech } from '../../../test/fixtures';
 import { renderApp } from '../../../test/renderWithProviders';
 import { api, apiFailure, server } from '../../../test/server';
 
@@ -213,5 +213,91 @@ describe('cliente nuevo', () => {
     submit();
     expect(await screen.findByText(/Falló/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Teléfono/)).toHaveValue('11 5555-0199');
+  });
+});
+
+describe('equipo', () => {
+  const created = buildOrder({ id: 'creada', folio: 245, status: 'RECIBIDO' });
+  const write = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Crear orden' }));
+
+  async function openStep() {
+    const app = renderApp(`/orders/new?clientId=${clara.id}`, tech);
+    await screen.findByLabelText(/Marca/);
+    return app;
+  }
+  function fill() {
+    fireEvent.change(screen.getByRole('combobox', { name: /Tipo de equipo/ }), {
+      target: { value: 'Proyector' },
+    });
+    write(/Marca/, ' Epson ');
+    write(/Falla reportada/, 'No enciende');
+  }
+  function accept() {
+    const bodies: unknown[] = [];
+    server.use(
+      http.post(api('/orders'), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json(created, { status: 201 });
+      }),
+      http.get(api('/orders/creada'), () => HttpResponse.json(created)),
+      http.get(api('/orders/creada/history'), () => HttpResponse.json([])),
+    );
+    return bodies;
+  }
+
+  it('crea una sola orden con un doble clic, y muestra el número para el cliente', async () => {
+    const bodies = accept();
+    const { router } = await openStep();
+    submit();
+    expect(await screen.findAllByText('Es obligatorio.')).toHaveLength(3);
+    expect(screen.getByRole('combobox', { name: /Tipo de equipo/ })).toHaveFocus();
+    fill();
+    write(/Entrega prevista/, '2027-01-15');
+    submit();
+    submit();
+    expect(await screen.findByText(/El número para el cliente es 245/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/orders/creada');
+    expect(bodies).toEqual([
+      {
+        clientId: clara.id,
+        equipmentType: 'Proyector',
+        brand: 'Epson',
+        reportedFailure: 'No enciende',
+        deliveryDate: '2027-01-15',
+      },
+    ]);
+  });
+
+  it('sugiere tipos de equipo', async () => {
+    await openStep();
+    const type = screen.getByRole('combobox', { name: /Tipo de equipo/ });
+    fireEvent.change(type, { target: { value: 'lap' } });
+    fireEvent.click(await screen.findByRole('option', { name: 'Laptop' }));
+    expect(type).toHaveValue('Laptop');
+  });
+
+  it('al cambiar de cliente conserva lo escrito', async () => {
+    await openStep();
+    fill();
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar cliente' }));
+    search('clara');
+    fireEvent.click(await screen.findByRole('button', { name: /28111222/ }));
+    expect(await screen.findByLabelText(/Marca/)).toHaveValue(' Epson ');
+    expect(screen.getByRole('combobox', { name: /Tipo de equipo/ })).toHaveValue('Proyector');
+    expect(screen.getByLabelText(/Falla reportada/)).toHaveValue('No enciende');
+  });
+
+  it('si falla, conserva lo escrito y permite reintentar', async () => {
+    server.use(http.post(api('/orders'), () => apiFailure(500, 'INTERNAL_SERVER_ERROR', 'Falló')));
+    await openStep();
+    fill();
+    submit();
+    expect(await screen.findByText(/Falló/)).toBeInTheDocument();
+    const bodies = accept();
+    submit();
+    expect(await screen.findByText(/El número para el cliente es 245/)).toBeInTheDocument();
+    expect(bodies).toHaveLength(1);
   });
 });

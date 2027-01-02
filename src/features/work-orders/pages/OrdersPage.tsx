@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Box, Button, Typography } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
 import { PageHeader } from '../../../components/Page/PageHeader';
@@ -30,12 +31,19 @@ export function OrdersPage() {
     if (filters.view === 'mine') {
       return { text: t.noneAssigned, label: t.viewAllOrders, action: () => setView('all') };
     }
-    return { text: t.noOrders };
+    return { text: t.noOrders, label: t.createFirst, to: '/orders/new' };
   };
 
   return (
     <>
-      <PageHeader title={t.allOrdersTitle} />
+      <PageHeader
+        title={t.allOrdersTitle}
+        actions={
+          <Button component={Link} to="/orders/new" variant="contained">
+            {t.newOrder}
+          </Button>
+        }
+      />
       <OrderFilters {...controls} />
       <DataState
         query={orders}
@@ -57,14 +65,21 @@ interface EmptyOrdersProps {
   text: string;
   label?: string;
   action?: () => void;
+  /** En lugar de la acción, una pantalla. */
+  to?: string;
 }
 
-function EmptyOrders({ text, label, action }: EmptyOrdersProps) {
+function EmptyOrders({ text, label, action, to }: EmptyOrdersProps) {
   return (
     <div role="status">
       <Typography variant="lead" sx={{ mb: 2 }}>
         {text}
       </Typography>
+      {to && (
+        <Button component={Link} to={to} variant="outlined">
+          {label}
+        </Button>
+      )}
       {action && (
         <Button variant="outlined" onClick={action}>
           {label}

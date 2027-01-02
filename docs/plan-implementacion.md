@@ -353,11 +353,11 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** persona que recibe un equipo, **quiero** registrar el equipo y su falla **para** iniciar la reparación y darle un número al cliente.
 
-- [ ] Segundo paso, en una columna de 640 px. Tipo, marca y falla son obligatorios; volver al paso anterior conserva lo escrito.
-- [ ] El tipo de equipo sugiere opciones comunes y admite texto libre.
-- [ ] Al crear se abre el detalle y se destaca el folio, que es el número para el cliente.
-- [ ] Un doble clic no crea dos órdenes.
-- [ ] El listado suma el botón "Nueva orden" y, si no hay ninguna, ofrece crear la primera (viene de HU-03).
+- [x] Segundo paso, en una columna de 640 px. Tipo, marca y falla son obligatorios; volver al paso anterior conserva lo escrito.
+- [x] El tipo de equipo sugiere opciones comunes y admite texto libre.
+- [x] Al crear se abre el detalle y se destaca el folio, que es el número para el cliente.
+- [x] Un doble clic no crea dos órdenes.
+- [x] El listado suma el botón "Nueva orden" y, si no hay ninguna, ofrece crear la primera (viene de HU-03).
 
 #### HU-10 · Consultar clientes — S · CU-04
 
@@ -533,8 +533,8 @@ Una historia está terminada cuando:
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
-| H3 · Recepción y clientes | HU-07 y HU-08 | Hecho |
-| H3 · Recepción y clientes | HU-09, HU-10, HU-11 | Pendiente |
+| H3 · Recepción y clientes | HU-07, HU-08 y HU-09 | Hecho |
+| H3 · Recepción y clientes | HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |

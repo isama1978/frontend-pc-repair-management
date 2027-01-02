@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useParams } from 'react-router-dom';
-import { Box, Button, Skeleton, Typography } from '@mui/material';
+import { useLocation, useParams } from 'react-router-dom';
+import { Alert, Box, Button, Skeleton, Typography } from '@mui/material';
 import { useAppSelector } from '../../../app/hooks';
 import { DataState, type QueryState } from '../../../components/Feedback/DataState';
 import { MessagePage } from '../../../components/Feedback/MessagePage';
@@ -62,6 +62,7 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
   const user = useAppSelector((state) => state.auth.user);
   const t = useTranslation('orders');
   const common = useTranslation('common');
+  const location = useLocation();
 
   const [addingPart, setAddingPart] = useState(false);
   const [partToRemove, setPartToRemove] = useState<OrderPart | null>(null);
@@ -70,11 +71,15 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
   /** Otra persona cambió la orden mientras se la modificaba. */
   const [outdated, setOutdated] = useState(false);
 
+  // Mientras siga recibida: al recargar más tarde, ya no es una novedad.
+  const isJustCreated = order.status === 'RECIBIDO' && location.state?.created === true;
+
   const canModify = canModifyOrder(user, order);
   const partsEnabled = canModify && canChangeParts(order.status);
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
+      {isJustCreated && <Alert severity="success">{t.orderCreated(order.folio)}</Alert>}
       <OrderHeader
         titleRef={title}
         order={order}

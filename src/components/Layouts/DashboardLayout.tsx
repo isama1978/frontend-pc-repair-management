@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { AppBar, Box, Container, Toolbar, Typography } from '@mui/material';
 import { APP_NAME } from '../../config/environment';
 import { Notifier } from '../Feedback/Notifier';
@@ -29,6 +29,8 @@ export function DashboardLayout() {
         sx={{ ...PAGE_WIDTH, py: 5, flexGrow: 1 }}
       >
         <SlowServerNotice />
+        {/* Una pantalla nueva empieza arriba; "atrás" vuelve a donde se estaba. */}
+        <ScrollRestoration />
         <Outlet />
       </Container>
       <Notifier />

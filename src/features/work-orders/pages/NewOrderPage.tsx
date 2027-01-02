@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Box, Button, Paper, Skeleton, Typography } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
 import { PageHeader } from '../../../components/Page/PageHeader';
@@ -8,6 +10,8 @@ import { isApiError } from '../../../services/apiError';
 import { useGetClientQuery } from '../../clients/api/clientsApi';
 import { CreateClientForm } from '../../clients/components/CreateClientForm';
 import { ClientSearch, ClientSummary } from '../../clients/components/ClientSearch';
+import { EquipmentForm } from '../components/EquipmentForm';
+import { EMPTY_ORDER, newOrderSchema, type NewOrderFields } from '../domain/newOrder';
 
 /** `INVALID_ID`: lo que figura en la dirección ni siquiera es un id. */
 const NOT_FOUND_CODES = ['CLIENT_NOT_FOUND', 'INVALID_ID'];
@@ -20,7 +24,13 @@ export function NewOrderPage() {
   const t = useTranslation('orders');
   const [params, setParams] = useSearchParams();
   const clientId = params.get('clientId') ?? '';
+  const navigate = useNavigate();
   const [searchText, setSearchText] = useState('');
+  const form = useForm<NewOrderFields>({
+    resolver: zodResolver(newOrderSchema),
+    defaultValues: EMPTY_ORDER,
+    shouldFocusError: false,
+  });
   const client = useGetClientQuery(clientId, { skip: !clientId });
 
   const isMissing =
@@ -78,21 +88,32 @@ export function NewOrderPage() {
           skeleton={<Skeleton variant="rectangular" height={88} />}
         >
           {(chosen) => (
-            <Paper
-              component="section"
-              aria-label={t.client}
-              sx={{
-                p: 2.5,
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 2,
-              }}
-            >
-              <ClientSummary client={chosen} />
-              <Button onClick={() => setParams({})}>{t.changeClient}</Button>
-            </Paper>
+            <>
+              <Paper
+                component="section"
+                aria-label={t.client}
+                sx={{
+                  p: 2.5,
+                  mb: 4,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 2,
+                }}
+              >
+                <ClientSummary client={chosen} />
+                <Button onClick={() => setParams({})}>{t.changeClient}</Button>
+              </Paper>
+              <EquipmentForm
+                clientId={chosen.id}
+                form={form}
+                // Reemplaza al formulario: con "atrás" se crearía otra orden.
+                onCreated={({ id }) =>
+                  void navigate(`/orders/${id}`, { replace: true, state: { created: true } })
+                }
+              />
+            </>
           )}
         </DataState>
       )}
