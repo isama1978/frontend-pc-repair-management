@@ -420,7 +420,7 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** administrador, **quiero** ver quién tiene acceso **para** controlar el personal.
 
-- [ ] Listado paginado, con búsqueda y filtros de rol e inactivos.
+- [x] Listado paginado, con búsqueda y filtros de rol e inactivos.
 
 #### HU-24 · Crear y editar usuarios — M · CU-17
 
@@ -535,7 +535,8 @@ Una historia está terminada cuando:
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10 y HU-11 | Hecho |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21 y HU-22 | Hecho |
-| H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
+| H5 · Usuarios | HU-23 | Hecho |
+| H5 · Usuarios | HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
 Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. El detalle tiene todas sus acciones definitivas (HU-12 a HU-17).
