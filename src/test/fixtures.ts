@@ -1,4 +1,5 @@
 import type { LoginResponse, User } from '../features/auth/types';
+import type { Client } from '../features/clients/types';
 import type { InventoryItem } from '../features/inventory/types';
 import type { OrderDetail } from '../features/work-orders/types';
 
@@ -22,6 +23,17 @@ export const admin: User = {
 export const sessionOf = (user: User, access_token = 'token-1'): LoginResponse => ({
   access_token,
   user,
+});
+
+export const buildClient = (changes: Partial<Client> = {}): Client => ({
+  id: '0900cea6-544b-4f17-8c59-5fa83ce58242',
+  dni: '30111222',
+  fullname: 'Clara Gómez',
+  phone: '11 5555-0101',
+  email: null,
+  address: null,
+  notes: null,
+  ...changes,
 });
 
 export const buildItem = (changes: Partial<InventoryItem> = {}): InventoryItem => ({
