@@ -76,6 +76,9 @@ const es = {
   quantity: 'Cantidad',
   addPartBtn: 'Agregar repuesto',
   removePart: 'Quitar repuesto',
+  removePartTitle: '¿Quitar el repuesto?',
+  backToStock: (quantity: number) =>
+    quantity === 1 ? 'Vuelve 1 unidad al stock.' : `Vuelven ${quantity} unidades al stock.`,
   thConcept: 'Concepto',
   thQuantity: 'Cant.',
   unitPrice: (price: string) => `${price} cada uno`,
@@ -203,6 +206,9 @@ const en: typeof es = {
   quantity: 'Quantity',
   addPartBtn: 'Add part',
   removePart: 'Remove part',
+  removePartTitle: 'Remove the part?',
+  backToStock: (quantity) =>
+    quantity === 1 ? '1 unit goes back to stock.' : `${quantity} units go back to stock.`,
   thConcept: 'Item',
   thQuantity: 'Qty.',
   unitPrice: (price) => `${price} each`,
