@@ -8,6 +8,7 @@ import { OrdersPage } from "../features/work-orders/pages/OrdersPage";
 import { NewOrderPage } from "../features/work-orders/pages/NewOrderPage";
 import { OrderDetailsPage } from "../features/work-orders/pages/OrderDetailsPage";
 import { ClientsPage } from "../features/clients/pages/ClientsPage";
+import { ClientDetailsPage } from "../features/clients/pages/ClientDetailsPage";
 import { NewClientPage } from "../features/clients/pages/NewClientPage";
 import { UsersPage } from "../features/users/pages/UsersPage";
 
@@ -47,6 +48,10 @@ export const routes: RouteObject[] = [
           {
             path: "/clients/new",
             element: <NewClientPage />,
+          },
+          {
+            path: "/clients/:id",
+            element: <ClientDetailsPage />,
           },
           {
             element: <RequireRole role="ADMIN" />,

@@ -4,22 +4,26 @@ import { useSearchParams } from 'react-router-dom';
 /**
  * Filtros de un listado en la dirección: se pueden recargar, compartir y
  * recuperar con "atrás". Cambiar cualquiera vuelve a la primera página.
+ * Con `preventScrollReset`, sin volver arriba de todo.
  */
-export function useUrlParams() {
+export function useUrlParams({ preventScrollReset = false } = {}) {
   const [params, setParams] = useSearchParams();
 
   const update = useCallback(
     (changes: Record<string, string | undefined>) =>
-      setParams((current) => {
-        const next = new URLSearchParams(current);
-        next.delete('page');
-        for (const [name, value] of Object.entries(changes)) {
-          if (value) next.set(name, value);
-          else next.delete(name);
-        }
-        return next;
-      }),
-    [setParams],
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          next.delete('page');
+          for (const [name, value] of Object.entries(changes)) {
+            if (value) next.set(name, value);
+            else next.delete(name);
+          }
+          return next;
+        },
+        { preventScrollReset },
+      ),
+    [setParams, preventScrollReset],
   );
 
   // Una dirección escrita a mano puede traer cualquier cosa.

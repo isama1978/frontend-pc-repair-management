@@ -370,9 +370,9 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** persona del taller, **quiero** ver la ficha de un cliente con sus reparaciones **para** conocer sus antecedentes.
 
-- [ ] Muestra sus datos y sus órdenes paginadas (`GET /orders?dni=`), con enlace a cada una.
-- [ ] Se puede editar. Se envía solo lo que cambió; vaciar email, dirección o notas envía `null`.
-- [ ] Desde la ficha se puede abrir una orden nueva.
+- [x] Muestra sus datos y sus órdenes paginadas (`GET /orders?dni=`), con enlace a cada una.
+- [x] Se puede editar. Se envía solo lo que cambió; vaciar email, dirección o notas envía `null`.
+- [x] Desde la ficha se puede abrir una orden nueva.
 
 ### H4 · Inventario
 
@@ -533,8 +533,7 @@ Una historia está terminada cuando:
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
-| H3 · Recepción y clientes | HU-07, HU-08, HU-09 y HU-10 | Hecho |
-| H3 · Recepción y clientes | HU-11 | Pendiente |
+| H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10 y HU-11 | Hecho |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |

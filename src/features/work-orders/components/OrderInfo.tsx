@@ -1,10 +1,10 @@
-import { Box, Typography } from '@mui/material';
+import type { ComponentProps } from 'react';
+import { Typography } from '@mui/material';
+import { FactList } from '../../../components/Page/FactList';
 import { useTranslation } from '../../../i18n/useTranslation';
+import { freeText } from '../../../utils/freeText';
 import { useFormat } from '../../../utils/useFormat';
 import type { Order } from '../types';
-
-/** Conserva los renglones escritos y corta las palabras larguísimas. */
-const freeText = { whiteSpace: 'pre-line', overflowWrap: 'anywhere' } as const;
 
 /** Falla, diagnóstico y ficha. Un dato vacío lo dice. */
 export function OrderInfo({ order }: { order: Order }) {
@@ -12,7 +12,7 @@ export function OrderInfo({ order }: { order: Order }) {
   const common = useTranslation('common');
   const format = useFormat();
 
-  const facts = [
+  const facts: ComponentProps<typeof FactList>['facts'] = [
     [t.client, order.client.fullName],
     [t.technician, order.technician?.fullName],
     [t.serialNumber, order.serialNumber],
@@ -37,26 +37,7 @@ export function OrderInfo({ order }: { order: Order }) {
         </Typography>
       </section>
 
-      <Box
-        component="dl"
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          gap: '16px 24px',
-          m: 0,
-        }}
-      >
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <Typography component="dt" variant="body2" color="textSecondary">
-              {label}
-            </Typography>
-            <Typography component="dd" sx={{ m: 0, mt: 0.25, ...freeText }}>
-              {value || common.noData}
-            </Typography>
-          </div>
-        ))}
-      </Box>
+      <FactList facts={facts} />
     </>
   );
 }
