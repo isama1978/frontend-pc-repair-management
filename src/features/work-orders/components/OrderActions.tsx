@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Box, Button } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { canEdit, NEXT_STATUSES } from '../domain/orderRules';
 import type { NextStatus, Order, OrderStatus } from '../types';
@@ -8,12 +8,19 @@ import { EditOrderDialog } from './EditOrderDialog';
 
 type StatusActions = Partial<Record<OrderStatus, Partial<Record<NextStatus, string>>>>;
 
+interface OrderActionsProps {
+  order: Order;
+  /** Se abre un diálogo: el aviso anterior ya no corresponde. */
+  onStart: () => void;
+  /** Otra persona cambió la orden mientras tanto. */
+  onOutdated: () => void;
+}
+
 /** Lo que se puede hacer con la orden según su estado. Solo para quien puede modificarla. */
-export function OrderActions({ order }: { order: Order }) {
+export function OrderActions({ order, onStart, onOutdated }: OrderActionsProps) {
   const t = useTranslation('orders');
   const [target, setTarget] = useState<NextStatus | null>(null);
   const [editing, setEditing] = useState(false);
-  const [outdated, setOutdated] = useState(false);
 
   const statusActions: StatusActions = t.statusActions;
   const labelOf = (to: NextStatus) => statusActions[order.status]?.[to] ?? t.status[to];
@@ -21,11 +28,6 @@ export function OrderActions({ order }: { order: Order }) {
 
   return (
     <>
-      {outdated && (
-        <Alert severity="warning" sx={{ mt: 3, maxWidth: 600 }}>
-          {t.orderOutdated}
-        </Alert>
-      )}
       {canEdit(order.status) && (
         <Box
           role="group"
@@ -39,7 +41,7 @@ export function OrderActions({ order }: { order: Order }) {
               // Con la orden lista, lo habitual es entregarla, no volver atrás.
               variant={index === 0 && order.status !== 'LISTO' ? 'contained' : 'outlined'}
               onClick={() => {
-                setOutdated(false);
+                onStart();
                 setTarget(to);
               }}
             >
@@ -48,7 +50,7 @@ export function OrderActions({ order }: { order: Order }) {
           ))}
           <Button
             onClick={() => {
-              setOutdated(false);
+              onStart();
               setEditing(true);
             }}
           >
@@ -64,7 +66,7 @@ export function OrderActions({ order }: { order: Order }) {
           onClose={() => setTarget(null)}
           onOutdated={() => {
             setTarget(null);
-            setOutdated(true);
+            onOutdated();
           }}
         />
       )}
@@ -74,7 +76,7 @@ export function OrderActions({ order }: { order: Order }) {
           onClose={() => setEditing(false)}
           onOutdated={() => {
             setEditing(false);
-            setOutdated(true);
+            onOutdated();
           }}
         />
       )}

@@ -1,4 +1,5 @@
 import type { LoginResponse, User } from '../features/auth/types';
+import type { InventoryItem } from '../features/inventory/types';
 import type { OrderDetail } from '../features/work-orders/types';
 
 export const tech: User = {
@@ -21,6 +22,20 @@ export const admin: User = {
 export const sessionOf = (user: User, access_token = 'token-1'): LoginResponse => ({
   access_token,
   user,
+});
+
+export const buildItem = (changes: Partial<InventoryItem> = {}): InventoryItem => ({
+  id: '5d0c8f0e-3b0a-4f58-9c55-7b6f0a1d2c11',
+  sku: 'SSD-480',
+  nameKey: 'Disco SSD 480 GB',
+  category: 'Almacenamiento',
+  stock: 5,
+  unitPrice: 35.5,
+  minStockAlert: 2,
+  isLowStock: false,
+  isActive: true,
+  updatedAt: '2026-12-31T23:11:20.186Z',
+  ...changes,
 });
 
 export const buildOrder = (changes: Partial<OrderDetail> = {}): OrderDetail => ({

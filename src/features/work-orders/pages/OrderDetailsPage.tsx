@@ -1,18 +1,20 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Box, Skeleton, Typography } from '@mui/material';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { useAppSelector } from '../../../app/hooks';
 import { DataState, type QueryState } from '../../../components/Feedback/DataState';
 import { MessagePage } from '../../../components/Feedback/MessagePage';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { isApiError } from '../../../services/apiError';
 import { useGetOrderHistoryQuery, useGetOrderQuery } from '../api/workOrdersApi';
-import { AddPartForm } from '../components/AddPartForm';
+import { AddPartDialog } from '../components/AddPartDialog';
 import { OrderActions } from '../components/OrderActions';
 import { OrderAmount } from '../components/OrderAmount';
 import { OrderHeader } from '../components/OrderHeader';
 import { OrderHistory } from '../components/OrderHistory';
 import { OrderInfo } from '../components/OrderInfo';
 import { OrderProgress } from '../components/OrderProgress';
+import { OutdatedNotice } from '../components/OutdatedNotice';
 import { canChangeParts, canModifyOrder } from '../domain/orderRules';
 import type { OrderDetail, OrderHistoryEntry } from '../types';
 
@@ -59,6 +61,10 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
   const t = useTranslation('orders');
   const common = useTranslation('common');
 
+  const [addingPart, setAddingPart] = useState(false);
+  /** Otra persona cambió la orden mientras se la modificaba. */
+  const [outdated, setOutdated] = useState(false);
+
   const canModify = canModifyOrder(user, order);
   const partsEnabled = canModify && canChangeParts(order.status);
 
@@ -66,7 +72,18 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
       <OrderHeader
         order={order}
-        actions={canModify ? <OrderActions order={order} /> : undefined}
+        actions={
+          canModify ? (
+            <>
+              {outdated && <OutdatedNotice />}
+              <OrderActions
+                order={order}
+                onStart={() => setOutdated(false)}
+                onOutdated={() => setOutdated(true)}
+              />
+            </>
+          ) : undefined
+        }
       />
 
       {order.status === 'CANCELADO' ? (
@@ -88,9 +105,31 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
         </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
           <OrderAmount order={order} canRemoveParts={partsEnabled} />
-          {partsEnabled && <AddPartForm orderId={order.id} />}
+          {partsEnabled && (
+            <Button
+              variant="outlined"
+              sx={{ justifySelf: 'start' }}
+              onClick={() => {
+                setOutdated(false);
+                setAddingPart(true);
+              }}
+            >
+              {t.addPartBtn}
+            </Button>
+          )}
         </Box>
       </Box>
+
+      {partsEnabled && addingPart && (
+        <AddPartDialog
+          order={order}
+          onClose={() => setAddingPart(false)}
+          onOutdated={() => {
+            setAddingPart(false);
+            setOutdated(true);
+          }}
+        />
+      )}
 
       <OrderHistory query={history} technician={order.technician} />
     </Box>
