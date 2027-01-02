@@ -1,6 +1,22 @@
 import type { StockMovementType } from '../../features/inventory/types';
 
 const es = {
+  title: 'Inventario',
+  name: 'Nombre',
+  sku: 'SKU',
+  category: 'Categoría',
+  stock: 'Stock',
+  price: 'Precio',
+  search: 'Nombre o SKU',
+  searchPart: 'Alcanza con una parte.',
+  onlyLowStock: 'Solo stock bajo',
+  includeRetired: 'Incluir retirados',
+  lowStock: 'Stock bajo',
+  retired: 'Retirado',
+  noLowStock: 'Ningún repuesto tiene stock bajo.',
+  noParts: 'Todavía no hay repuestos.',
+  emptyPage: 'Esta página no tiene repuestos.',
+  firstPage: 'Ir a la primera página',
   movementTypes: {
     STOCK_INICIAL: 'Stock inicial',
     INGRESO: 'Ingreso',
@@ -20,6 +36,22 @@ const es = {
 };
 
 const en: typeof es = {
+  title: 'Inventory',
+  name: 'Name',
+  sku: 'SKU',
+  category: 'Category',
+  stock: 'Stock',
+  price: 'Price',
+  search: 'Name or SKU',
+  searchPart: 'Part of it is enough.',
+  onlyLowStock: 'Low stock only',
+  includeRetired: 'Include retired',
+  lowStock: 'Low stock',
+  retired: 'Retired',
+  noLowStock: 'No parts are low on stock.',
+  noParts: 'There are no parts yet.',
+  emptyPage: 'This page has no parts.',
+  firstPage: 'Go to the first page',
   movementTypes: {
     STOCK_INICIAL: 'Initial stock',
     INGRESO: 'Stock in',

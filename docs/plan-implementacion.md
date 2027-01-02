@@ -380,9 +380,9 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** técnico, **quiero** buscar repuestos y ver su stock **para** saber con qué cuento.
 
-- [ ] Listado paginado con SKU, nombre, categoría, stock y precio, con búsqueda por nombre o SKU.
-- [ ] Hay un filtro de stock bajo. "Stock bajo" y "Agotado" se indican con texto, no solo con color.
-- [ ] Un ADMIN puede incluir los retirados, identificados como tales.
+- [x] Listado paginado con SKU, nombre, categoría, stock y precio, con búsqueda por nombre o SKU.
+- [x] Hay un filtro de stock bajo. "Stock bajo" y "Agotado" se indican con texto, no solo con color.
+- [x] Un ADMIN puede incluir los retirados, identificados como tales.
 
 #### HU-19 · Ver la ficha y los movimientos — M · CU-16
 
@@ -534,7 +534,8 @@ Una historia está terminada cuando:
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10 y HU-11 | Hecho |
-| H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
+| H4 · Inventario | HU-18 | Hecho |
+| H4 · Inventario | HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 

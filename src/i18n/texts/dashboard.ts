@@ -1,6 +1,7 @@
 const es = {
   orders: 'Órdenes',
   clients: 'Clientes',
+  inventory: 'Inventario',
   users: 'Usuarios',
   navigation: 'Secciones',
   openMenu: 'Abrir el menú',
@@ -14,6 +15,7 @@ const es = {
 const en: typeof es = {
   orders: 'Orders',
   clients: 'Clients',
+  inventory: 'Inventory',
   users: 'Users',
   navigation: 'Sections',
   openMenu: 'Open menu',
