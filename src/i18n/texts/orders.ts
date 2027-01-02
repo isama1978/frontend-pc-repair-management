@@ -84,7 +84,11 @@ const es = {
   statusSaved: 'Estado actualizado.',
   partAdded: 'Repuesto agregado.',
   partRemoved: 'Repuesto quitado. Volvió al stock.',
-  historyTitle: 'Historial',
+  historyTitle: 'Últimos cambios',
+  noHistory: 'Todavía no hay cambios.',
+  showAll: (count: number) => `Ver todos (${count})`,
+  showLatest: 'Ver solo los últimos',
+  otherUser: 'Otro usuario',
 };
 
 const en: typeof es = {
@@ -170,7 +174,11 @@ const en: typeof es = {
   statusSaved: 'Status updated.',
   partAdded: 'Part added.',
   partRemoved: 'Part removed. It is back in stock.',
-  historyTitle: 'History',
+  historyTitle: 'Latest changes',
+  noHistory: 'There are no changes yet.',
+  showAll: (count) => `View all (${count})`,
+  showLatest: 'View only the latest',
+  otherUser: 'Another user',
 };
 
 export const orders = { es, en };

@@ -267,9 +267,9 @@ Todas suponen la [definición de terminado](#8-definición-de-terminado); acá f
 
 **Como** persona del taller, **quiero** ver los cambios de una orden **para** saber cuándo ocurrieron y por qué.
 
-- [ ] Muestra fecha, nota y estado, de lo más reciente a lo más antiguo. Se ven los últimos cambios, y "Ver todos" despliega el resto.
-- [ ] Identifica a la persona cuando se puede: el usuario conectado, el técnico de la orden o, para un ADMIN, mediante `/users/:id`. Si no, "Otro usuario".
-- [ ] Si falla el historial, el resto del detalle se sigue viendo.
+- [x] Muestra fecha, nota y estado, de lo más reciente a lo más antiguo. Se ven los últimos cambios, y "Ver todos" despliega el resto.
+- [x] Identifica a la persona cuando se puede: el usuario conectado, el técnico de la orden o, para un ADMIN, mediante `/users/:id`. Si no, "Otro usuario".
+- [x] Si falla el historial, el resto del detalle se sigue viendo.
 
 ### H2 · Trabajo del técnico
 
@@ -529,12 +529,11 @@ Una historia está terminada cuando:
 | H0 · Base | HT-01 y HT-04 | Hecho |
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
-| H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04 y HU-05 | Hecho |
-| H1 · Sesión y consulta | HU-06 | Pendiente |
+| H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05) ya siguen sus maquetas. Las acciones del detalle son provisorias: permite cambiar el estado y agregar o quitar repuestos con formularios simples, que H2 reemplaza y completa.
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. Las acciones del detalle son provisorias: permite cambiar el estado y agregar o quitar repuestos con formularios simples, que H2 reemplaza y completa.

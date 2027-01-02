@@ -113,6 +113,99 @@ describe('datos', () => {
   });
 });
 
+describe('historial', () => {
+  /** Como lo envía la API: lo más reciente primero. */
+  const changes = (count: number, userId: string | null = tech.id) =>
+    Array.from({ length: count }, (_, i) => ({
+      ...entry,
+      id: `h${i}`,
+      userId,
+      notes: `Cambio ${count - i}`,
+    }));
+  const notes = () => screen.queryAllByText(/^Cambio \d+$/).map((note) => note.textContent);
+
+  async function openWith(entries: Partial<OrderHistoryEntry>[], user = tech) {
+    server.use(http.get(api(orderPath), () => HttpResponse.json(order)), historyOf(...entries));
+    renderApp(orderPath, user);
+    await screen.findByText(entries[0].notes!);
+  }
+
+  it('muestra los últimos cambios y despliega el resto', async () => {
+    await openWith(changes(6));
+    expect(notes()).toEqual(['Cambio 6', 'Cambio 5', 'Cambio 4', 'Cambio 3']);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver todos (6)' }));
+    expect(notes()).toHaveLength(6);
+    fireEvent.click(screen.getByRole('button', { name: 'Ver solo los últimos' }));
+    expect(notes()).toHaveLength(4);
+  });
+
+  it('si entran todos, no ofrece desplegar', async () => {
+    await openWith(changes(4));
+    expect(notes()).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: /Ver todos/ })).not.toBeInTheDocument();
+  });
+
+  it('a un técnico le dice quién fue si es él; si no, "Otro usuario"', async () => {
+    let asked = false;
+    server.use(
+      http.get(api('/users/:id'), () => {
+        asked = true;
+        return apiFailure(403, 'FORBIDDEN');
+      }),
+    );
+    await openWith([...changes(1), { ...entry, id: 'x', userId: admin.id, notes: 'Ajeno' }]);
+    const author = (note: string) => screen.getByText(note).nextSibling;
+    expect(author('Cambio 1')).toHaveTextContent('En reparación · Lucía Técnica');
+    expect(author('Ajeno')).toHaveTextContent('En reparación · Otro usuario');
+    expect(asked).toBe(false);
+  });
+
+  it('un administrador ve el nombre de cada persona, pedido una sola vez', async () => {
+    const asked: unknown[] = [];
+    server.use(
+      http.get(api('/users/:id'), ({ params }) => {
+        asked.push(params.id);
+        return params.id === 'diego'
+          ? HttpResponse.json({ ...tech, id: 'diego', fullName: 'Diego Técnico' })
+          : apiFailure(404, 'USER_NOT_FOUND');
+      }),
+    );
+    await openWith(
+      [
+        ...changes(6, 'diego').slice(0, 2),
+        { ...entry, id: 'x', userId: 'borrado', notes: 'Ajeno' },
+        { ...entry, id: 'y', userId: tech.id, notes: 'Del técnico' },
+        ...changes(1, 'diego'),
+      ],
+      admin,
+    );
+    expect(await screen.findAllByText(/· Diego Técnico/)).toHaveLength(2);
+    await waitFor(() =>
+      expect(screen.getByText('Ajeno').nextSibling).toHaveTextContent('Otro usuario'),
+    );
+    expect(screen.getByText('Del técnico').nextSibling).toHaveTextContent('Lucía Técnica');
+    fireEvent.click(screen.getByRole('button', { name: /Ver todos/ }));
+    expect(screen.getAllByText(/· Diego Técnico/)).toHaveLength(3);
+    expect(asked.sort()).toEqual(['borrado', 'diego']);
+  });
+
+  it('si falla, el resto del detalle se sigue viendo y se puede reintentar', async () => {
+    let fails = true;
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(order)),
+      http.get(api(`${orderPath}/history`), () =>
+        fails ? apiFailure(500, 'INTERNAL_ERROR') : HttpResponse.json([entry]),
+      ),
+    );
+    renderApp(orderPath, tech);
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+    expect(screen.getByText('Batería agotada')).toBeInTheDocument();
+    fails = false;
+    fireEvent.click(retry);
+    expect(await screen.findByText('Aprobado')).toBeInTheDocument();
+  });
+});
+
 describe('acciones', () => {
   it('se abre con un enlace directo y cambia de estado con una nota', async () => {
     let body: unknown;
