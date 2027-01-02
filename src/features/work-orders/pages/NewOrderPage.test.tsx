@@ -82,7 +82,9 @@ it('al elegir pasa al segundo paso, y al volver conserva la búsqueda', async ()
   search('clara');
   fireEvent.click(await screen.findByRole('button', { name: /30111222/ }));
   expect(await screen.findByRole('region', { name: 'Cliente' })).toHaveTextContent('Clara Gómez');
-  expect(screen.getByRole('heading', { name: 'Paso 2 de 2: equipo' })).toHaveFocus();
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { name: 'Paso 2 de 2: equipo' })).toHaveFocus(),
+  );
   expect(router.state.location.search).toBe(`?clientId=${clara.id}`);
 
   await act(() => router.navigate(-1));

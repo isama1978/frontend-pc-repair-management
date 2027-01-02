@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, it } from 'vitest';
 import { buildClient, buildOrder, tech } from '../../../test/fixtures';
@@ -89,7 +89,9 @@ it('al editar envía solo lo que cambió, y null por lo que se vació', async ()
   write(/Nombre completo/, 'Clara Gómez Ruiz');
   write(/Correo/, '');
   save();
-  expect(await title('Clara Gómez Ruiz')).toHaveFocus();
+  const heading = await title('Clara Gómez Ruiz');
+  // El foco llega en un efecto, apenas después de mostrarse.
+  await waitFor(() => expect(heading).toHaveFocus());
   expect(sent).toEqual([{ fullname: 'Clara Gómez Ruiz', email: null }]);
   expect(screen.getByText('Cambios guardados.')).toBeInTheDocument();
   expect(router.state.location.search).toBe('');

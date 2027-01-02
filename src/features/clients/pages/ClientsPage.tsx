@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom';
 import { Box, Button } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
 import { EmptyState } from '../../../components/Feedback/EmptyState';
+import { SearchForm } from '../../../components/Form/SearchForm';
 import { PageHeader } from '../../../components/Page/PageHeader';
 import { Pagination } from '../../../components/Page/Pagination';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useUrlParams } from '../../../utils/useUrlParams';
 import { useSearchClientsQuery } from '../api/clientsApi';
-import { ClientFilters } from '../components/ClientFilters';
 import { ClientList } from '../components/ClientList';
 
 const PAGE_SIZE = 20;
@@ -38,7 +38,13 @@ export function ClientsPage() {
           </Button>
         }
       />
-      <ClientFilters search={search} onSearch={(value) => update({ search: value })} />
+      <SearchForm
+        id="clientSearch"
+        label={t.search}
+        helperText={t.searchHelp}
+        search={search}
+        onSearch={(value) => update({ search: value })}
+      />
       <DataState
         query={clients}
         isEmpty={({ items }) => items.length === 0}

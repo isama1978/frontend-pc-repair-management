@@ -1,6 +1,7 @@
 const es = {
   retry: 'Reintentar',
   search: 'Buscar',
+  clearSearch: 'Quitar búsqueda',
   noData: 'Sin datos',
   loading: 'Cargando…',
   slowServer: 'El servidor está demorando. Si estaba inactivo, puede tardar cerca de un minuto en arrancar.',
@@ -18,6 +19,7 @@ const es = {
 const en: typeof es = {
   retry: 'Retry',
   search: 'Search',
+  clearSearch: 'Clear search',
   noData: 'No data',
   loading: 'Loading…',
   slowServer: 'The server is taking a while. If it was idle, it can take about a minute to start.',
