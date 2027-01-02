@@ -383,6 +383,61 @@ describe('acciones', () => {
     return { dialog, click };
   }
 
+  /** Abre la entrega de una orden lista, con el total que haya en ese momento. */
+  async function askToDeliver(changes: Partial<OrderDetail> = {}) {
+    await open({ status: 'LISTO' });
+    server.use(
+      http.get(api(orderPath), () =>
+        HttpResponse.json(buildOrder({ status: 'LISTO', ...changes })),
+      ),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Entregar equipo' }));
+    const dialog = within(screen.getByRole('dialog', { name: '¿Entregar el equipo?' }));
+    const confirm = dialog.getByRole('button', { name: 'Entregar equipo' });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    return { dialog, confirm };
+  }
+
+  it.each([
+    ['', {}],
+    [' Retira el titular ', { notes: 'Retira el titular' }],
+  ])('entrega el equipo con la nota "%s" y queda en lectura', async (note, expected) => {
+    let body: unknown;
+    server.use(
+      http.patch(api(`${orderPath}/deliver`), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(
+          buildOrder({ status: 'ENTREGADO', deliveredAt: '2027-01-08T14:30:00.000Z' }),
+        );
+      }),
+    );
+    const { dialog, confirm } = await askToDeliver();
+    expect(dialog.getByText(/Es definitivo/)).toBeInTheDocument();
+    write(/Nota/, note);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(body).toEqual(expected);
+    expect(fact('Entregado el')).toMatch(/08\/01\/2027.*11:30/);
+    expect(screen.queryByRole('group', { name: 'Acciones' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('antes de entregar vuelve a pedir el total: otra persona pudo cambiarlo', async () => {
+    const { dialog } = await askToDeliver({ totalAmount: 999 });
+    expect(dialog.getByText(/^\$\s999$/)).toBeInTheDocument();
+  });
+
+  it('si ya la habían entregado, avisa y muestra los datos actuales', async () => {
+    const { confirm } = await askToDeliver();
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(buildOrder({ status: 'ENTREGADO' }))),
+      http.patch(api(`${orderPath}/deliver`), () => apiFailure(400, 'INVALID_STATUS_TRANSITION')),
+    );
+    fireEvent.click(confirm);
+    expect(await screen.findByText(/Otra persona cambió la orden/)).toBeInTheDocument();
+    await waitFor(() => expect(currentStage()).toBe('Entregado'));
+  });
+
   it('quita un repuesto con el id del renglón, no con el del inventario', async () => {
     let removed: unknown;
     server.use(
@@ -512,8 +567,7 @@ describe('acciones', () => {
     ['ESPERANDO_REPUESTO', 'Seguir con la reparación', []],
     ['REPARANDO', 'Pasar a prueba', ['Esperar repuesto']],
     ['TESTEANDO', 'Marcar como lista', ['Volver a reparación']],
-    // La principal será entregarla (HU-16).
-    ['LISTO', null, ['Volver a reparación']],
+    ['LISTO', 'Entregar equipo', ['Volver a reparación']],
     ['ENTREGADO', null, []],
     ['CANCELADO', null, []],
   ])('acciones en %s', async (status, primary, others) => {
