@@ -1,3 +1,28 @@
+import type { IsoDate, PageQuery } from '../../../services/types';
+
+export interface InventoryItem {
+  id: string;
+  sku: string;
+  /** Nombre visible. */
+  nameKey: string;
+  category: string | null;
+  stock: number;
+  unitPrice: number;
+  minStockAlert: number;
+  /** `stock <= minStockAlert`. */
+  isLowStock: boolean;
+  /** false: retirado del catálogo. */
+  isActive: boolean;
+  updatedAt: IsoDate;
+}
+
+export interface InventoryQuery extends PageQuery {
+  /** Parte del SKU o del nombre. */
+  search?: string;
+  lowStock?: boolean;
+  includeInactive?: boolean;
+}
+
 /** Suman stock: inicial, ingreso y devolución. Restan: egreso y uso. */
 export type StockMovementType =
   | 'STOCK_INICIAL'
