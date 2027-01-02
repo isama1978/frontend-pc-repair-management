@@ -13,6 +13,8 @@ import { isItemMissing, useGetInventoryItemQuery } from '../api/inventoryApi';
 import { AdjustStockDialog } from '../components/AdjustStockDialog';
 import { EditPartForm } from '../components/EditPartForm';
 import { PartMovements } from '../components/PartMovements';
+import { RestorePart } from '../components/RestorePart';
+import { RetirePart } from '../components/RetirePart';
 import { StockNotice } from '../components/StockNotice';
 import type { InventoryItem, StockAdjustment } from '../types';
 
@@ -43,11 +45,12 @@ function PartDetails({ part }: { part: InventoryItem }) {
   const isAdmin = useAppSelector((state) => state.auth.user?.role === 'ADMIN');
   const { isEditing, titleRef, openEdit, closeEdit } = useEditMode(isAdmin);
 
+  const focusTitle = () => titleRef.current?.focus();
   const [adjusting, setAdjusting] = useState<StockAdjustment | null>(null);
   const closeAdjust = () => {
     flushSync(() => setAdjusting(null));
     // Si lo retiraron, el botón que lo abrió ya no está.
-    if (!part.isActive) titleRef.current?.focus();
+    if (!part.isActive) focusTitle();
   };
 
   if (isEditing) {
@@ -81,7 +84,7 @@ function PartDetails({ part }: { part: InventoryItem }) {
         {isAdmin && (
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 3 }}>
             {/* De un retirado no se ajusta el stock: la API lo rechaza. */}
-            {part.isActive && (
+            {part.isActive ? (
               <>
                 <Button variant="contained" onClick={() => setAdjusting('increase')}>
                   {t.increase}
@@ -90,10 +93,11 @@ function PartDetails({ part }: { part: InventoryItem }) {
                   {t.decrease}
                 </Button>
               </>
+            ) : (
+              <RestorePart partId={part.id} onRestored={focusTitle} />
             )}
-            <Button variant={part.isActive ? 'text' : 'outlined'} onClick={openEdit}>
-              {t.edit}
-            </Button>
+            <Button onClick={openEdit}>{t.edit}</Button>
+            {part.isActive && <RetirePart part={part} onRetired={focusTitle} />}
           </Box>
         )}
       </div>

@@ -57,6 +57,15 @@ export const inventoryApi = baseApi.injectEndpoints({
       // También si falla: indica que lo que se ve es viejo.
       invalidatesTags: ['InventoryItem', 'StockMovement'],
     }),
+    /** Retirar o reincorporar. Repetirlo no da error. */
+    setPartActive: build.mutation<InventoryItem, { id: string; isActive: boolean }>({
+      query: ({ id, isActive }) => ({
+        url: `/inventory/${id}/${isActive ? 'activate' : 'deactivate'}`,
+        method: 'PATCH',
+      }),
+      onQueryStarted: saveItem,
+      invalidatesTags: (_result, error) => (error ? [] : ['InventoryItem']),
+    }),
   }),
 });
 
@@ -83,4 +92,5 @@ export const {
   useCreateInventoryItemMutation,
   useUpdateInventoryItemMutation,
   useAdjustStockMutation,
+  useSetPartActiveMutation,
 } = inventoryApi;

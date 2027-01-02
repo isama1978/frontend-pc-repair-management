@@ -1,6 +1,15 @@
 import type { StockMovementType } from '../../features/inventory/types';
 
 const es = {
+  retire: 'Retirar',
+  retireTitle: '¿Retirar este repuesto?',
+  retireStock: (stock: number) =>
+    `El stock que queda (${stock}) no se va a poder usar mientras esté retirado.`,
+  retireDescription:
+    'Deja de aparecer en el catálogo y al agregar repuestos. Las órdenes que lo usaron lo conservan, y se puede reincorporar cuando haga falta.',
+  retiredDone: 'Repuesto retirado.',
+  restore: 'Reincorporar',
+  restoredDone: 'Repuesto reincorporado.',
   increase: 'Ingresar stock',
   decrease: 'Descontar stock',
   quantityMin: 'Ingresá un número entero, 1 o más.',
@@ -9,8 +18,8 @@ const es = {
   reasonMin: 'Escribí al menos 5 caracteres.',
   increaseReasonHelp: 'Por ejemplo, "Compra a proveedor". Queda en los movimientos.',
   decreaseReasonHelp: 'Por ejemplo, "Llegó fallado". Queda en los movimientos.',
-  stockResult: (stock: number) => `Quedarán ${stock} en stock.`,
-  adjusted: (stock: number) => `Stock ajustado: quedaron ${stock}.`,
+  stockResult: (stock: number) => `${stock === 1 ? 'Quedará' : 'Quedarán'} ${stock} en stock.`,
+  adjusted: (stock: number) => `Stock ajustado: ${stock === 1 ? 'quedó' : 'quedaron'} ${stock}.`,
   newPart: 'Nuevo repuesto',
   create: 'Crear repuesto',
   created: 'Repuesto creado.',
@@ -35,7 +44,7 @@ const es = {
   quantity: 'Cantidad',
   person: 'Persona',
   reason: 'Motivo',
-  stockAfter: (stock: number) => `quedaron ${stock}`,
+  stockAfter: (stock: number) => (stock === 1 ? 'quedó 1' : `quedaron ${stock}`),
   notFoundTitle: 'No encontrado',
   notFoundDescription: 'Este repuesto no existe. Puede que el enlace esté incompleto.',
   goToInventory: 'Ver el inventario',
@@ -74,6 +83,14 @@ const es = {
 };
 
 const en: typeof es = {
+  retire: 'Retire',
+  retireTitle: 'Retire this part?',
+  retireStock: (stock) => `The remaining stock (${stock}) cannot be used while it is retired.`,
+  retireDescription:
+    'It no longer appears in the catalog or when adding parts. Orders that used it keep it, and it can be restored at any time.',
+  retiredDone: 'Part retired.',
+  restore: 'Restore',
+  restoredDone: 'Part restored.',
   increase: 'Add stock',
   decrease: 'Remove stock',
   quantityMin: 'Enter a whole number, 1 or more.',

@@ -411,8 +411,8 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** administrador, **quiero** retirar un repuesto del catálogo **para** que no se use más, sin perder su historia.
 
-- [ ] Retirar pide confirmación y aclara que las órdenes que lo usaron lo conservan.
-- [ ] Reincorporar está disponible desde la ficha.
+- [x] Retirar pide confirmación y aclara que las órdenes que lo usaron lo conservan.
+- [x] Reincorporar está disponible desde la ficha.
 
 ### H5 · Usuarios
 
@@ -534,8 +534,7 @@ Una historia está terminada cuando:
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10 y HU-11 | Hecho |
-| H4 · Inventario | HU-18, HU-19, HU-20 y HU-21 | Hecho |
-| H4 · Inventario | HU-22 | Pendiente |
+| H4 · Inventario | HU-18, HU-19, HU-20, HU-21 y HU-22 | Hecho |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
