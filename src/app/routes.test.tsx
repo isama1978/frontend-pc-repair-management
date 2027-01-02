@@ -22,6 +22,11 @@ describe('marco', () => {
   const openSections = () => fireEvent.click(screen.getByRole('button', { name: 'Abrir el menú' }));
 
   it('solo un administrador ve y abre "Usuarios"', async () => {
+    server.use(
+      http.get(api('/users'), () =>
+        HttpResponse.json({ items: [admin], total: 1, page: 1, limit: 20 }),
+      ),
+    );
     renderApp('/users', admin);
     expect(screen.getByRole('heading', { name: 'Usuarios' })).toBeInTheDocument();
     openSections();

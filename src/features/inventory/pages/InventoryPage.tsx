@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Box, Button, Checkbox, FormControlLabel } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import { useAppSelector } from '../../../app/hooks';
 import { DataState } from '../../../components/Feedback/DataState';
 import { EmptyState } from '../../../components/Feedback/EmptyState';
+import { FilterCheckbox } from '../../../components/Form/FilterCheckbox';
 import { SearchForm } from '../../../components/Form/SearchForm';
 import { PageHeader } from '../../../components/Page/PageHeader';
 import { Pagination } from '../../../components/Page/Pagination';
@@ -38,19 +39,6 @@ export function InventoryPage() {
     return { text: t.noParts, ...(isAdmin && { label: t.createFirst, to: '/inventory/new' }) };
   };
 
-  const filter = (name: 'lowStock' | 'retired', label: string, checked: boolean) => (
-    <FormControlLabel
-      label={label}
-      control={
-        <Checkbox
-          checked={checked}
-          onChange={(_event, value) => update({ [name]: value ? '1' : undefined })}
-        />
-      }
-      sx={{ minHeight: 44, mr: 0, mt: { sm: 1.5 } }}
-    />
-  );
-
   return (
     <>
       <PageHeader
@@ -70,8 +58,18 @@ export function InventoryPage() {
         search={search}
         onSearch={(value) => update({ search: value })}
       >
-        {filter('lowStock', t.onlyLowStock, lowStock)}
-        {isAdmin && filter('retired', t.includeRetired, withRetired)}
+        <FilterCheckbox
+          label={t.onlyLowStock}
+          checked={lowStock}
+          onChange={(checked) => update({ lowStock: checked ? '1' : undefined })}
+        />
+        {isAdmin && (
+          <FilterCheckbox
+            label={t.includeRetired}
+            checked={withRetired}
+            onChange={(checked) => update({ retired: checked ? '1' : undefined })}
+          />
+        )}
       </SearchForm>
       <DataState
         query={inventory}
