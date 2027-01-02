@@ -1,4 +1,5 @@
-import { Box, Checkbox, FormControlLabel } from '@mui/material';
+import { Link } from 'react-router-dom';
+import { Box, Button, Checkbox, FormControlLabel } from '@mui/material';
 import { useAppSelector } from '../../../app/hooks';
 import { DataState } from '../../../components/Feedback/DataState';
 import { EmptyState } from '../../../components/Feedback/EmptyState';
@@ -33,7 +34,8 @@ export function InventoryPage() {
       return { text: t.emptyPage, label: t.firstPage, action: () => setPage(1) };
     }
     if (search) return { text: t.noMatches };
-    return { text: lowStock ? t.noLowStock : t.noParts };
+    if (lowStock) return { text: t.noLowStock };
+    return { text: t.noParts, ...(isAdmin && { label: t.createFirst, to: '/inventory/new' }) };
   };
 
   const filter = (name: 'lowStock' | 'retired', label: string, checked: boolean) => (
@@ -51,7 +53,16 @@ export function InventoryPage() {
 
   return (
     <>
-      <PageHeader title={t.title} />
+      <PageHeader
+        title={t.title}
+        actions={
+          isAdmin && (
+            <Button component={Link} to="/inventory/new" variant="contained">
+              {t.newPart}
+            </Button>
+          )
+        }
+      />
       <SearchForm
         id="inventorySearch"
         label={t.search}

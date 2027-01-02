@@ -1,6 +1,20 @@
 import type { StockMovementType } from '../../features/inventory/types';
 
 const es = {
+  newPart: 'Nuevo repuesto',
+  create: 'Crear repuesto',
+  created: 'Repuesto creado.',
+  createFirst: 'Crear el primer repuesto',
+  edit: 'Editar datos',
+  saveChanges: 'Guardar cambios',
+  changesSaved: 'Cambios guardados.',
+  initialStock: 'Stock inicial',
+  invalidCount: 'Ingresá un número entero, 0 o más.',
+  minStockHelp: 'Con esta cantidad o menos, se marca "Stock bajo".',
+  priceHelp: 'Las órdenes que ya lo usaron conservan su precio.',
+  stockElsewhere: (stock: string) =>
+    `Hay ${stock} en stock. No se cambia acá: se ajusta aparte, indicando el motivo.`,
+  maybeRetired: 'Puede ser de un repuesto retirado.',
   minStock: 'Avisar desde',
   updatedAt: 'Última modificación',
   retiredNotice: 'Retirado del catálogo: no se puede usar en órdenes.',
@@ -50,6 +64,20 @@ const es = {
 };
 
 const en: typeof es = {
+  newPart: 'New part',
+  create: 'Create part',
+  created: 'Part created.',
+  createFirst: 'Create the first part',
+  edit: 'Edit details',
+  saveChanges: 'Save changes',
+  changesSaved: 'Changes saved.',
+  initialStock: 'Initial stock',
+  invalidCount: 'Enter a whole number, 0 or more.',
+  minStockHelp: 'With this quantity or less, it is marked "Low stock".',
+  priceHelp: 'Orders that already used it keep their price.',
+  stockElsewhere: (stock) =>
+    `There are ${stock} in stock. It is not changed here: it is adjusted separately, with a reason.`,
+  maybeRetired: 'It may belong to a retired part.',
   minStock: 'Alert from',
   updatedAt: 'Last change',
   retiredNotice: 'Retired from the catalog: it cannot be used in orders.',

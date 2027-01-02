@@ -395,9 +395,9 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** administrador, **quiero** mantener el catálogo **para** que los técnicos usen datos correctos.
 
-- [ ] El alta pide el stock inicial. La edición no lo muestra como campo: explica que se ajusta aparte.
-- [ ] Al cambiar el precio, aclara que las órdenes existentes no cambian.
-- [ ] `SKU_ALREADY_EXISTS` marca el campo y aclara que puede ser de un repuesto retirado.
+- [x] El alta pide el stock inicial. La edición no lo muestra como campo: explica que se ajusta aparte.
+- [x] Al cambiar el precio, aclara que las órdenes existentes no cambian.
+- [x] `SKU_ALREADY_EXISTS` marca el campo y aclara que puede ser de un repuesto retirado.
 
 #### HU-21 · Ajustar el stock — S · CU-15
 
@@ -534,8 +534,8 @@ Una historia está terminada cuando:
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10 y HU-11 | Hecho |
-| H4 · Inventario | HU-18 y HU-19 | Hecho |
-| H4 · Inventario | HU-20, HU-21, HU-22 | Pendiente |
+| H4 · Inventario | HU-18, HU-19 y HU-20 | Hecho |
+| H4 · Inventario | HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
