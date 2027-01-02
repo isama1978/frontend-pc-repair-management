@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Box, Button } from '@mui/material';
 import { useTranslation } from '../../../i18n/useTranslation';
-import { canEdit, NEXT_STATUSES } from '../domain/orderRules';
+import { canDeliver, canEdit, NEXT_STATUSES } from '../domain/orderRules';
 import type { NextStatus, Order, OrderStatus } from '../types';
 import { ChangeStatusDialog } from './ChangeStatusDialog';
+import { DeliverOrderDialog } from './DeliverOrderDialog';
 import { EditOrderDialog } from './EditOrderDialog';
 
 type StatusActions = Partial<Record<OrderStatus, Partial<Record<NextStatus, string>>>>;
@@ -14,17 +16,27 @@ interface OrderActionsProps {
   onStart: () => void;
   /** Otra persona cambió la orden mientras tanto. */
   onOutdated: () => void;
+  /** La orden quedó cerrada, y los botones ya no están. */
+  onFinished: () => void;
 }
 
 /** Lo que se puede hacer con la orden según su estado. Solo para quien puede modificarla. */
-export function OrderActions({ order, onStart, onOutdated }: OrderActionsProps) {
+export function OrderActions({ order, onStart, onOutdated, onFinished }: OrderActionsProps) {
   const t = useTranslation('orders');
   const [target, setTarget] = useState<NextStatus | null>(null);
+  const [delivering, setDelivering] = useState(false);
   const [editing, setEditing] = useState(false);
 
   const statusActions: StatusActions = t.statusActions;
   const labelOf = (to: NextStatus) => statusActions[order.status]?.[to] ?? t.status[to];
-  const targets = NEXT_STATUSES[order.status];
+  /** La primera es la principal. */
+  const steps = NEXT_STATUSES[order.status].map((to) => ({
+    label: labelOf(to),
+    open: () => setTarget(to),
+  }));
+  if (canDeliver(order.status)) {
+    steps.unshift({ label: t.deliver, open: () => setDelivering(true) });
+  }
 
   return (
     <>
@@ -34,18 +46,17 @@ export function OrderActions({ order, onStart, onOutdated }: OrderActionsProps) 
           aria-label={t.thActions}
           sx={{ display: 'flex', flexWrap: 'wrap', gap: '12px 24px', mt: 3.25 }}
         >
-          {targets.map((to, index) => (
+          {steps.map(({ label, open }, index) => (
             <Button
               // Por posición: al cambiar de estado, el foco vuelve al botón que ocupa ese lugar.
               key={index}
-              // Con la orden lista, lo habitual es entregarla, no volver atrás.
-              variant={index === 0 && order.status !== 'LISTO' ? 'contained' : 'outlined'}
+              variant={index === 0 ? 'contained' : 'outlined'}
               onClick={() => {
                 onStart();
-                setTarget(to);
+                open();
               }}
             >
-              {labelOf(to)}
+              {label}
             </Button>
           ))}
           <Button
@@ -66,6 +77,21 @@ export function OrderActions({ order, onStart, onOutdated }: OrderActionsProps) 
           onClose={() => setTarget(null)}
           onOutdated={() => {
             setTarget(null);
+            onOutdated();
+          }}
+        />
+      )}
+      {delivering && (
+        <DeliverOrderDialog
+          order={order}
+          onClose={() => setDelivering(false)}
+          onDelivered={() => {
+            // Primero se cierra: si no, el diálogo retiene el foco.
+            flushSync(() => setDelivering(false));
+            onFinished();
+          }}
+          onOutdated={() => {
+            setDelivering(false);
             onOutdated();
           }}
         />

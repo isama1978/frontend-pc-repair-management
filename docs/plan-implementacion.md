@@ -317,9 +317,9 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** técnico, **quiero** registrar la entrega **para** cerrar la orden.
 
-- [ ] Solo aparece en `LISTO`, como acción principal.
-- [ ] El diálogo muestra el total a cobrar y avisa que es definitivo. La nota es opcional; vacía, no se envía.
-- [ ] Después, la orden queda en lectura, con su fecha de entrega.
+- [x] Solo aparece en `LISTO`, como acción principal.
+- [x] El diálogo muestra el total a cobrar y avisa que es definitivo. La nota es opcional; vacía, no se envía.
+- [x] Después, la orden queda en lectura, con su fecha de entrega.
 
 #### HU-17 · Cancelar una orden — S · CU-12
 
@@ -530,11 +530,11 @@ Una historia está terminada cuando:
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
-| H2 · Trabajo del técnico | HU-12, HU-13, HU-14 y HU-15 | Hecho |
-| H2 · Trabajo del técnico | HU-16, HU-17 | Pendiente |
+| H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15 y HU-16 | Hecho |
+| H2 · Trabajo del técnico | HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. Ya no quedan acciones provisorias en el detalle. Faltan entregar (HU-16) y cancelar (HU-17).
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. Ya no quedan acciones provisorias en el detalle. Falta cancelar (HU-17).

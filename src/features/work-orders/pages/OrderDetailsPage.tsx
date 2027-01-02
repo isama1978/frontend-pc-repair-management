@@ -65,6 +65,7 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
 
   const [addingPart, setAddingPart] = useState(false);
   const [partToRemove, setPartToRemove] = useState<OrderPart | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const addPartButton = useRef<HTMLButtonElement>(null);
   /** Otra persona cambió la orden mientras se la modificaba. */
   const [outdated, setOutdated] = useState(false);
@@ -75,6 +76,7 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
       <OrderHeader
+        titleRef={title}
         order={order}
         actions={
           canModify ? (
@@ -84,6 +86,7 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
                 order={order}
                 onStart={() => setOutdated(false)}
                 onOutdated={() => setOutdated(true)}
+                onFinished={() => title.current?.focus()}
               />
             </>
           ) : undefined
