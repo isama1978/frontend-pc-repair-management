@@ -27,14 +27,14 @@ async function open(changes: Partial<OrderDetail> = {}, user = tech) {
   await screen.findByRole('heading', { level: 1, name: 'Dell Latitude 5420' });
 }
 
-/** Los botones de la orden, sin contar "Editar datos", que está siempre que se pueda modificar. */
+/** Los botones de la orden, sin contar los que se repiten en casi todos los estados. */
 const actions = () => {
   const group = screen.queryByRole('group', { name: 'Acciones' });
   return group
     ? within(group)
         .getAllByRole('button')
         .map((button) => button.textContent)
-        .filter((name) => name !== 'Editar datos')
+        .filter((name) => name !== 'Editar datos' && name !== 'Cancelar orden')
     : [];
 };
 
@@ -438,6 +438,69 @@ describe('acciones', () => {
     await waitFor(() => expect(currentStage()).toBe('Entregado'));
   });
 
+  /** Abre la cancelación, cuando ya llegaron los datos actuales de la orden. */
+  async function askToCancel(changes: Partial<OrderDetail> = {}) {
+    await open(changes);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar orden' }));
+    const dialog = within(screen.getByRole('dialog', { name: '¿Cancelar la orden?' }));
+    const confirm = dialog.getByRole('button', { name: 'Cancelar orden' });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    return { dialog, confirm };
+  }
+
+  it('cancela la orden con un motivo de 5 a 500 caracteres', async () => {
+    const bodies: unknown[] = [];
+    server.use(
+      http.patch(api(`${orderPath}/cancel`), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json(
+          buildOrder({ status: 'CANCELADO', cancellationReason: 'Muy caro', parts: [] }),
+        );
+      }),
+    );
+    const { dialog, confirm } = await askToCancel();
+    expect(dialog.getByText(/Es definitivo.*Los repuestos vuelven al stock/)).toBeInTheDocument();
+    expect(dialog.getByText(/Quedan \$\s60 por cobrar/)).toBeInTheDocument();
+    for (const invalid of ['  abcd  ', 'x'.repeat(501)]) {
+      write(/Motivo/, invalid);
+      fireEvent.click(confirm);
+      expect(await dialog.findByText(/de 5 a 500 caracteres/)).toBeInTheDocument();
+    }
+    write(/Motivo/, ' Muy caro ');
+    fireEvent.click(confirm);
+    expect(await screen.findByText('Motivo: Muy caro')).toBeInTheDocument();
+    expect(bodies).toEqual([{ reason: 'Muy caro' }]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.queryByRole('group', { name: 'Acciones' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('para no cobrar la mano de obra, lleva a editarla antes de cancelar', async () => {
+    const { dialog } = await askToCancel();
+    fireEvent.click(dialog.getByRole('button', { name: 'Editar mano de obra' }));
+    expect(screen.getByRole('dialog', { name: 'Editar datos' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /Cancelar/ })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Mano de obra/)).toHaveFocus();
+  });
+
+  it('sin repuestos ni mano de obra, no los menciona al cancelar', async () => {
+    const { dialog } = await askToCancel({ laborCost: 0, parts: [] });
+    expect(dialog.queryByText(/stock/)).not.toBeInTheDocument();
+    expect(dialog.queryByText(/mano de obra/)).not.toBeInTheDocument();
+  });
+
+  it('si ya no se puede cancelar, avisa y muestra los datos actuales', async () => {
+    const { confirm } = await askToCancel();
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(buildOrder({ status: 'LISTO' }))),
+      http.patch(api(`${orderPath}/cancel`), () => apiFailure(400, 'INVALID_STATUS_TRANSITION')),
+    );
+    write(/Motivo/, 'Muy caro');
+    fireEvent.click(confirm);
+    expect(await screen.findByText(/Otra persona cambió la orden/)).toBeInTheDocument();
+    await waitFor(() => expect(currentStage()).toBe('Listo'));
+  });
+
   it('quita un repuesto con el id del renglón, no con el del inventario', async () => {
     let removed: unknown;
     server.use(
@@ -576,6 +639,9 @@ describe('acciones', () => {
     // También con la orden lista, pero nunca cerrada.
     const closed = status === 'ENTREGADO' || status === 'CANCELADO';
     expect(screen.queryAllByRole('button', { name: 'Editar datos' })).toHaveLength(closed ? 0 : 1);
+    expect(screen.queryAllByRole('button', { name: 'Cancelar orden' })).toHaveLength(
+      closed || status === 'LISTO' ? 0 : 1,
+    );
     const contained = [...document.querySelectorAll('.MuiButton-contained')];
     expect(contained.map((button) => button.textContent)).toEqual(primary ? [primary] : []);
   });

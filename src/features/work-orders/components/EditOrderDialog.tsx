@@ -39,13 +39,20 @@ const fullRow = { gridColumn: '1 / -1' } as const;
 
 interface EditOrderDialogProps {
   order: Order;
+  /** Se abre para corregir la mano de obra: empieza en ese campo. */
+  focusLabor?: boolean;
   onClose: () => void;
   /** La orden ya no se puede editar, o cambió de manos. Ya se está recargando. */
   onOutdated: () => void;
 }
 
 /** Diagnóstico, mano de obra, entrega prevista y datos del equipo. Se monta al abrirlo. */
-export function EditOrderDialog({ order, onClose, onOutdated }: EditOrderDialogProps) {
+export function EditOrderDialog({
+  order,
+  focusLabor = false,
+  onClose,
+  onOutdated,
+}: EditOrderDialogProps) {
   const t = useTranslation('orders');
   const common = useTranslation('common');
   const notify = useNotify();
@@ -153,7 +160,7 @@ export function EditOrderDialog({ order, onClose, onOutdated }: EditOrderDialogP
             {...field('technicalDiagnosis')}
             label={t.technicalDiagnosis}
             multiline
-            autoFocus
+            autoFocus={!focusLabor}
             sx={fullRow}
           />
           <TextField
@@ -161,6 +168,7 @@ export function EditOrderDialog({ order, onClose, onOutdated }: EditOrderDialogP
             {...field('laborCost', t.invalidAmount)}
             label={t.laborCost}
             required
+            autoFocus={focusLabor}
             slotProps={{
               htmlInput: { inputMode: 'decimal' },
               input: { startAdornment: <InputAdornment position="start">$</InputAdornment> },

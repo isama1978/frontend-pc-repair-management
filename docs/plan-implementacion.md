@@ -325,9 +325,9 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** técnico, **quiero** cancelar una orden con su motivo **para** cerrarla si el cliente no acepta.
 
-- [ ] Está disponible desde `RECIBIDO` hasta `TESTEANDO`, con un motivo de 5 a 500 caracteres.
-- [ ] El diálogo avisa que los repuestos vuelven al stock, cuánto queda por cobrar de mano de obra y que es definitivo.
-- [ ] Si la mano de obra es mayor que 0, recuerda que para no cobrarla hay que ponerla en 0 antes, y ofrece ir a editarla.
+- [x] Está disponible desde `RECIBIDO` hasta `TESTEANDO`, con un motivo de 5 a 500 caracteres.
+- [x] El diálogo avisa que los repuestos vuelven al stock, cuánto queda por cobrar de mano de obra y que es definitivo.
+- [x] Si la mano de obra es mayor que 0, recuerda que para no cobrarla hay que ponerla en 0 antes, y ofrece ir a editarla.
 
 ### H3 · Recepción y clientes
 
@@ -530,11 +530,10 @@ Una historia está terminada cuando:
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
-| H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15 y HU-16 | Hecho |
-| H2 · Trabajo del técnico | HU-17 | Pendiente |
+| H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. Ya no quedan acciones provisorias en el detalle. Falta cancelar (HU-17).
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. El detalle tiene todas sus acciones definitivas (HU-12 a HU-17).

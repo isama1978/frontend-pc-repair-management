@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Box, Button } from '@mui/material';
 import { useTranslation } from '../../../i18n/useTranslation';
-import { canDeliver, canEdit, NEXT_STATUSES } from '../domain/orderRules';
-import type { NextStatus, Order, OrderStatus } from '../types';
+import { canCancel, canDeliver, canEdit, NEXT_STATUSES } from '../domain/orderRules';
+import type { NextStatus, OrderDetail, OrderStatus } from '../types';
+import { CancelOrderDialog } from './CancelOrderDialog';
 import { ChangeStatusDialog } from './ChangeStatusDialog';
 import { DeliverOrderDialog } from './DeliverOrderDialog';
 import { EditOrderDialog } from './EditOrderDialog';
@@ -11,7 +12,7 @@ import { EditOrderDialog } from './EditOrderDialog';
 type StatusActions = Partial<Record<OrderStatus, Partial<Record<NextStatus, string>>>>;
 
 interface OrderActionsProps {
-  order: Order;
+  order: OrderDetail;
   /** Se abre un diálogo: el aviso anterior ya no corresponde. */
   onStart: () => void;
   /** Otra persona cambió la orden mientras tanto. */
@@ -25,7 +26,8 @@ export function OrderActions({ order, onStart, onOutdated, onFinished }: OrderAc
   const t = useTranslation('orders');
   const [target, setTarget] = useState<NextStatus | null>(null);
   const [delivering, setDelivering] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [editing, setEditing] = useState<'all' | 'labor' | null>(null);
 
   const statusActions: StatusActions = t.statusActions;
   const labelOf = (to: NextStatus) => statusActions[order.status]?.[to] ?? t.status[to];
@@ -62,11 +64,22 @@ export function OrderActions({ order, onStart, onOutdated, onFinished }: OrderAc
           <Button
             onClick={() => {
               onStart();
-              setEditing(true);
+              setEditing('all');
             }}
           >
             {t.editOrder}
           </Button>
+          {canCancel(order.status) && (
+            <Button
+              color="error"
+              onClick={() => {
+                onStart();
+                setCancelling(true);
+              }}
+            >
+              {t.cancelOrder}
+            </Button>
+          )}
         </Box>
       )}
       {target && (
@@ -96,12 +109,31 @@ export function OrderActions({ order, onStart, onOutdated, onFinished }: OrderAc
           }}
         />
       )}
+      {cancelling && (
+        <CancelOrderDialog
+          order={order}
+          onClose={() => setCancelling(false)}
+          onCancelled={() => {
+            flushSync(() => setCancelling(false));
+            onFinished();
+          }}
+          onEditLabor={() => {
+            setCancelling(false);
+            setEditing('labor');
+          }}
+          onOutdated={() => {
+            setCancelling(false);
+            onOutdated();
+          }}
+        />
+      )}
       {editing && (
         <EditOrderDialog
           order={order}
-          onClose={() => setEditing(false)}
+          focusLabor={editing === 'labor'}
+          onClose={() => setEditing(null)}
           onOutdated={() => {
-            setEditing(false);
+            setEditing(null);
             onOutdated();
           }}
         />
