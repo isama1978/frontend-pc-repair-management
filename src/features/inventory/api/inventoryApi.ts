@@ -1,11 +1,14 @@
+import type { AppDispatch } from '../../../app/store';
 import { isApiError } from '../../../services/apiError';
 import { baseApi } from '../../../services/baseApi';
 import type { Page } from '../../../services/types';
 import type {
+  AdjustStockRequest,
   CreateInventoryItemRequest,
   InventoryItem,
   InventoryQuery,
   MovementsQuery,
+  StockAdjustment,
   StockMovement,
   UpdateInventoryItemRequest,
 } from '../types';
@@ -42,18 +45,36 @@ export const inventoryApi = baseApi.injectEndpoints({
       { id: string; data: UpdateInventoryItemRequest }
     >({
       query: ({ id, data }) => ({ url: `/inventory/${id}`, method: 'PATCH', data }),
-      onQueryStarted: async ({ id }, { dispatch, queryFulfilled }) => {
-        try {
-          const { data } = await queryFulfilled;
-          dispatch(inventoryApi.util.updateQueryData('getInventoryItem', id, () => data));
-        } catch {
-          // La pantalla muestra el error de la mutación.
-        }
-      },
+      onQueryStarted: saveItem,
       invalidatesTags: (_result, error) => (error ? [] : ['InventoryItem']),
+    }),
+    adjustStock: build.mutation<
+      InventoryItem,
+      { id: string; kind: StockAdjustment; data: AdjustStockRequest }
+    >({
+      query: ({ id, kind, data }) => ({ url: `/inventory/${id}/${kind}`, method: 'PATCH', data }),
+      onQueryStarted: saveItem,
+      // También si falla: indica que lo que se ve es viejo.
+      invalidatesTags: ['InventoryItem', 'StockMovement'],
     }),
   }),
 });
+
+/** Toda operación devuelve el repuesto completo: se ve el cambio sin esperar la recarga. */
+async function saveItem(
+  { id }: { id: string },
+  {
+    dispatch,
+    queryFulfilled,
+  }: { dispatch: AppDispatch; queryFulfilled: Promise<{ data: InventoryItem }> },
+): Promise<void> {
+  try {
+    const { data } = await queryFulfilled;
+    dispatch(inventoryApi.util.updateQueryData('getInventoryItem', id, () => data));
+  } catch {
+    // La pantalla muestra el error de la mutación.
+  }
+}
 
 export const {
   useGetInventoryQuery,
@@ -61,4 +82,5 @@ export const {
   useGetStockMovementsQuery,
   useCreateInventoryItemMutation,
   useUpdateInventoryItemMutation,
+  useAdjustStockMutation,
 } = inventoryApi;

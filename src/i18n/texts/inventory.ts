@@ -1,6 +1,16 @@
 import type { StockMovementType } from '../../features/inventory/types';
 
 const es = {
+  increase: 'Ingresar stock',
+  decrease: 'Descontar stock',
+  quantityMin: 'Ingresá un número entero, 1 o más.',
+  quantityRange: (max: number) => `Ingresá un número entero, de 1 a ${max}.`,
+  nothingToDecrease: 'No hay stock para descontar.',
+  reasonMin: 'Escribí al menos 5 caracteres.',
+  increaseReasonHelp: 'Por ejemplo, "Compra a proveedor". Queda en los movimientos.',
+  decreaseReasonHelp: 'Por ejemplo, "Llegó fallado". Queda en los movimientos.',
+  stockResult: (stock: number) => `Quedarán ${stock} en stock.`,
+  adjusted: (stock: number) => `Stock ajustado: quedaron ${stock}.`,
   newPart: 'Nuevo repuesto',
   create: 'Crear repuesto',
   created: 'Repuesto creado.',
@@ -64,6 +74,16 @@ const es = {
 };
 
 const en: typeof es = {
+  increase: 'Add stock',
+  decrease: 'Remove stock',
+  quantityMin: 'Enter a whole number, 1 or more.',
+  quantityRange: (max) => `Enter a whole number, from 1 to ${max}.`,
+  nothingToDecrease: 'There is no stock to remove.',
+  reasonMin: 'Type at least 5 characters.',
+  increaseReasonHelp: 'For example, "Supplier purchase". It is kept in the movements.',
+  decreaseReasonHelp: 'For example, "Arrived faulty". It is kept in the movements.',
+  stockResult: (stock) => `There will be ${stock} in stock.`,
+  adjusted: (stock) => `Stock adjusted: ${stock} left.`,
   newPart: 'New part',
   create: 'Create part',
   created: 'Part created.',

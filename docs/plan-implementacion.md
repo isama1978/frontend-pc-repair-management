@@ -403,9 +403,9 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** administrador, **quiero** registrar ingresos y egresos con un motivo **para** que el stock coincida con la realidad.
 
-- [ ] Dos operaciones claras, "Ingresar" y "Descontar", con el stock resultante antes de confirmar.
-- [ ] La cantidad es entera, de 1 o más, y el motivo tiene de 5 a 500 caracteres.
-- [ ] `INSUFFICIENT_STOCK` se muestra en la cantidad. En un repuesto retirado, no se ofrece.
+- [x] Dos operaciones claras, "Ingresar" y "Descontar", con el stock resultante antes de confirmar.
+- [x] La cantidad es entera, de 1 o más, y el motivo tiene de 5 a 500 caracteres.
+- [x] `INSUFFICIENT_STOCK` se muestra en la cantidad. En un repuesto retirado, no se ofrece.
 
 #### HU-22 · Retirar y reincorporar — S · CU-14
 
@@ -534,8 +534,8 @@ Una historia está terminada cuando:
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10 y HU-11 | Hecho |
-| H4 · Inventario | HU-18, HU-19 y HU-20 | Hecho |
-| H4 · Inventario | HU-21, HU-22 | Pendiente |
+| H4 · Inventario | HU-18, HU-19, HU-20 y HU-21 | Hecho |
+| H4 · Inventario | HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
