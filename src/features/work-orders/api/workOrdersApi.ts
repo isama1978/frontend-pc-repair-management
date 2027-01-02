@@ -1,5 +1,5 @@
 import type { AppDispatch } from '../../../app/store';
-import type { ApiError } from '../../../services/apiError';
+import { isApiError, type ApiError } from '../../../services/apiError';
 import { baseApi } from '../../../services/baseApi';
 import type { Page } from '../../../services/types';
 import type {
@@ -30,10 +30,14 @@ const STALE_ORDER_CODES = [
   'ORDER_NOT_ASSIGNED_TO_USER',
 ];
 
+/** Al recibir este error, la orden y su historial se vuelven a pedir solos. */
+export const isOutdatedOrder = (error: unknown) =>
+  isApiError(error) && STALE_ORDER_CODES.includes(error.code);
+
 /** El detalle no se invalida: se actualiza con la respuesta (`saveDetail`). */
 const orderChanged = (_result: unknown, error: ApiError | undefined, { id }: { id: string }) => {
   if (error) {
-    return STALE_ORDER_CODES.includes(error.code)
+    return isOutdatedOrder(error)
       ? [{ type: 'Order' as const, id }, { type: 'OrderHistory' as const, id }]
       : [];
   }

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { admin, buildOrder, tech } from '../../../test/fixtures';
 import { renderApp } from '../../../test/renderWithProviders';
 import { api, apiFailure, server } from '../../../test/server';
-import type { OrderDetail, OrderHistoryEntry } from '../types';
+import type { OrderDetail, OrderHistoryEntry, OrderStatus } from '../types';
 
 const order = buildOrder();
 const orderPath = `/orders/${order.id}`;
@@ -26,6 +26,22 @@ async function open(changes: Partial<OrderDetail> = {}, user = tech) {
   renderApp(orderPath, user);
   await screen.findByRole('heading', { level: 1, name: 'Dell Latitude 5420' });
 }
+
+/** Los botones para cambiar de estado, en orden. */
+const actions = () => {
+  const group = screen.queryByRole('group', { name: 'Acciones' });
+  return group ? within(group).getAllByRole('button').map((button) => button.textContent) : [];
+};
+
+/** Abre el diálogo de una acción y devuelve cómo confirmarla. */
+function openAction(name: string) {
+  fireEvent.click(screen.getByRole('button', { name }));
+  const dialog = within(screen.getByRole('dialog', { name }));
+  return () => fireEvent.click(dialog.getByRole('button', { name }));
+}
+
+const write = (label: RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 /** El valor que acompaña a una etiqueta de la ficha. */
 const fact = (label: string) => screen.getByText(label, { selector: 'dt' }).nextSibling?.textContent;
@@ -109,7 +125,7 @@ describe('datos', () => {
   it('un administrador puede modificar una orden ajena', async () => {
     await open({}, admin);
     expect(screen.queryByText(/no modificarla/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Guardar estado' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pasar a prueba' })).toBeInTheDocument();
   });
 });
 
@@ -224,16 +240,22 @@ describe('acciones', () => {
     renderApp(orderPath, tech);
     expect(await screen.findByRole('heading', { name: 'Dell Latitude 5420' })).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
-    expect(screen.getByText(/5 caracteres o más/)).toBeInTheDocument();
+    const confirm = openAction('Pasar a prueba');
+    expect(screen.getByLabelText(/Nota/)).toHaveFocus();
+    write(/Nota/, '  abcd ');
+    confirm();
+    expect(await screen.findByText(/5 caracteres o más/)).toBeInTheDocument();
     expect(body).toBeUndefined();
 
-    fireEvent.change(screen.getByLabelText(/Nota/), { target: { value: 'Batería cambiada' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
+    write(/Nota/, ' Batería cambiada ');
+    confirm();
     await waitFor(() => expect(currentStage()).toBe('Prueba'));
     expect(body).toEqual({ status: 'TESTEANDO', notes: 'Batería cambiada' });
     expect(screen.getByText('Estado actualizado.')).toBeInTheDocument();
     await waitFor(() => expect(histories).toBe(2));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    // Las acciones ya son las del estado nuevo.
+    expect(actions()).toEqual(['Marcar como lista', 'Volver a reparación']);
   });
 
   it('quita un repuesto con el id del renglón, no con el del inventario', async () => {
@@ -260,10 +282,84 @@ describe('acciones', () => {
       http.patch(api(`${orderPath}/status`), () => apiFailure(400, 'INVALID_STATUS_TRANSITION')),
     );
     renderApp(orderPath, tech);
-    fireEvent.change(await screen.findByLabelText(/Nota/), { target: { value: 'Terminado' } });
+    await screen.findByRole('heading', { level: 1 });
+    const confirm = openAction('Pasar a prueba');
+    write(/Nota/, 'Terminado');
     status = 'TESTEANDO';
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
+    confirm();
     await waitFor(() => expect(currentStage()).toBe('Prueba'));
+    expect(screen.getByText(/Otra persona cambió la orden/)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(actions()).toEqual(['Marcar como lista', 'Volver a reparación']);
+  });
+
+  it('si otra persona la entregó, avisa aunque ya no haya acciones', async () => {
+    let status: 'LISTO' | 'ENTREGADO' = 'LISTO';
+    server.use(
+      http.get(api(orderPath), () => HttpResponse.json(buildOrder({ status }))),
+      historyOf(entry),
+      http.patch(api(`${orderPath}/status`), () => apiFailure(400, 'INVALID_STATUS_TRANSITION')),
+    );
+    renderApp(orderPath, tech);
+    await screen.findByRole('heading', { level: 1 });
+    const confirm = openAction('Volver a reparación');
+    write(/Nota/, 'Falla otra vez');
+    status = 'ENTREGADO';
+    confirm();
+    await waitFor(() => expect(currentStage()).toBe('Entregado'));
+    expect(screen.getByText(/Otra persona cambió la orden/)).toBeInTheDocument();
+    expect(actions()).toEqual([]);
+  });
+
+  it('si falla por otra causa, conserva la nota y permite reintentar', async () => {
+    let fails = true;
+    server.use(
+      http.patch(api(`${orderPath}/status`), () =>
+        fails
+          ? apiFailure(500, 'INTERNAL_SERVER_ERROR')
+          : HttpResponse.json(buildOrder({ status: 'TESTEANDO' })),
+      ),
+    );
+    await open();
+    const confirm = openAction('Pasar a prueba');
+    write(/Nota/, 'Batería cambiada');
+    confirm();
+    expect(await within(screen.getByRole('dialog')).findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Nota/)).toHaveValue('Batería cambiada');
+    fails = false;
+    confirm();
+    await waitFor(() => expect(currentStage()).toBe('Prueba'));
+  });
+
+  it('al responder un presupuesto pide lo que dijo el cliente', async () => {
+    await open({ status: 'PRESUPUESTADO' });
+    openAction('Empezar reparación');
+    expect(screen.getByLabelText(/Qué respondió el cliente/)).toBeInTheDocument();
+  });
+
+  it('al presupuestar muestra el total', async () => {
+    await open({ status: 'DIAGNOSTICANDO' });
+    openAction('Marcar como presupuestada');
+    expect(screen.getByText(/El presupuesto es de \$\s130/)).toBeInTheDocument();
+  });
+
+  it.each<[OrderStatus, string | null, string[]]>([
+    // estado, acción principal, secundarias
+    ['RECIBIDO', 'Empezar diagnóstico', []],
+    ['DIAGNOSTICANDO', 'Marcar como presupuestada', []],
+    ['PRESUPUESTADO', 'Empezar reparación', ['Esperar repuesto', 'Volver a diagnóstico']],
+    ['ESPERANDO_REPUESTO', 'Seguir con la reparación', []],
+    ['REPARANDO', 'Pasar a prueba', ['Esperar repuesto']],
+    ['TESTEANDO', 'Marcar como lista', ['Volver a reparación']],
+    // La principal será entregarla (HU-16).
+    ['LISTO', null, ['Volver a reparación']],
+    ['ENTREGADO', null, []],
+    ['CANCELADO', null, []],
+  ])('acciones en %s', async (status, primary, others) => {
+    await open({ status });
+    expect(actions()).toEqual(primary ? [primary, ...others] : others);
+    const contained = [...document.querySelectorAll('.MuiButton-contained')];
+    expect(contained.map((button) => button.textContent)).toEqual(primary ? [primary] : []);
   });
 
   it('muestra en modo lectura la orden de otro técnico', async () => {
@@ -271,7 +367,7 @@ describe('acciones', () => {
     server.use(http.get(api(orderPath), () => HttpResponse.json(foreign)), historyOf(entry));
     renderApp(orderPath, tech);
     expect(await screen.findByText(/es de Diego Técnico/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Guardar estado' })).not.toBeInTheDocument();
+    expect(actions()).toEqual([]);
     expect(screen.queryByRole('button', { name: /Quitar repuesto/ })).not.toBeInTheDocument();
   });
 });

@@ -7,13 +7,13 @@ import { useTranslation } from '../../../i18n/useTranslation';
 import { isApiError } from '../../../services/apiError';
 import { useGetOrderHistoryQuery, useGetOrderQuery } from '../api/workOrdersApi';
 import { AddPartForm } from '../components/AddPartForm';
-import { ChangeStatusForm } from '../components/ChangeStatusForm';
+import { OrderActions } from '../components/OrderActions';
 import { OrderAmount } from '../components/OrderAmount';
 import { OrderHeader } from '../components/OrderHeader';
 import { OrderHistory } from '../components/OrderHistory';
 import { OrderInfo } from '../components/OrderInfo';
 import { OrderProgress } from '../components/OrderProgress';
-import { canChangeParts, canModifyOrder, NEXT_STATUSES } from '../domain/orderRules';
+import { canChangeParts, canModifyOrder } from '../domain/orderRules';
 import type { OrderDetail, OrderHistoryEntry } from '../types';
 
 /** `INVALID_ID`: lo que figura en la dirección ni siquiera es un id. */
@@ -64,7 +64,10 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
-      <OrderHeader order={order} readOnly={!canModify} />
+      <OrderHeader
+        order={order}
+        actions={canModify ? <OrderActions order={order} /> : undefined}
+      />
 
       {order.status === 'CANCELADO' ? (
         <section>
@@ -82,10 +85,6 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
       <Box sx={TWO_COLUMNS}>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
           <OrderInfo order={order} />
-          {canModify && NEXT_STATUSES[order.status].length > 0 && (
-            // La clave reinicia el formulario cuando cambia el estado.
-            <ChangeStatusForm key={order.status} order={order} />
-          )}
         </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
           <OrderAmount order={order} canRemoveParts={partsEnabled} />

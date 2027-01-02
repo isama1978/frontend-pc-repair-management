@@ -279,11 +279,11 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** técnico, **quiero** avanzar o retroceder una orden con una nota **para** que todos sepan en qué está.
 
-- [ ] Solo se ofrecen los destinos de `NEXT_STATUSES`. El paso habitual es el botón principal; los demás son secundarios.
-- [ ] Los botones dicen la acción: "Pasar a prueba", "Esperar repuesto", "Volver a reparación".
-- [ ] La nota es obligatoria, de 5 caracteres o más. Al responder un presupuesto, se pide registrar lo que dijo el cliente.
-- [ ] Al confirmar se actualizan el avance, las acciones y el historial, sin recargar la página.
-- [ ] Un test recorre los nueve estados y comprueba las acciones disponibles en cada uno.
+- [x] Solo se ofrecen los destinos de `NEXT_STATUSES`. El paso habitual es el botón principal; los demás son secundarios.
+- [x] Los botones dicen la acción: "Pasar a prueba", "Esperar repuesto", "Volver a reparación".
+- [x] La nota es obligatoria, de 5 caracteres o más. Al responder un presupuesto, se pide registrar lo que dijo el cliente.
+- [x] Al confirmar se actualizan el avance, las acciones y el historial, sin recargar la página.
+- [x] Un test recorre los nueve estados y comprueba las acciones disponibles en cada uno.
 
 #### HU-13 · Cargar diagnóstico, mano de obra y datos — M · CU-07
 
@@ -530,10 +530,11 @@ Una historia está terminada cuando:
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
-| H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
+| H2 · Trabajo del técnico | HU-12 | Hecho |
+| H2 · Trabajo del técnico | HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. Las acciones del detalle son provisorias: permite cambiar el estado y agregar o quitar repuestos con formularios simples, que H2 reemplaza y completa.
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. El cambio de estado (HU-12) ya es definitivo. Agregar y quitar repuestos todavía es provisorio, hasta HU-14 y HU-15.

@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type FormEvent, type ReactNode } from 'react';
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -13,11 +14,13 @@ import { useTranslation } from '../../i18n/useTranslation';
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
-  /** Qué va a pasar. */
+  /** Qué va a pasar, y los campos si hacen falta: Enter confirma. */
   children: ReactNode;
   /** La acción, no "Aceptar": "Quitar repuesto". */
   confirmLabel: string;
   destructive?: boolean;
+  /** Si hay un campo con `autoFocus`. Si no, empieza en "Volver", la opción segura. */
+  focusContent?: boolean;
   isLoading?: boolean;
   error?: unknown;
   onConfirm: () => void;
@@ -30,6 +33,7 @@ export function ConfirmDialog({
   children,
   confirmLabel,
   destructive = false,
+  focusContent = false,
   isLoading = false,
   error,
   onConfirm,
@@ -38,6 +42,11 @@ export function ConfirmDialog({
   const t = useTranslation('common');
   const errorMessage = useErrorMessage();
   const titleId = useId();
+
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    onConfirm();
+  };
 
   return (
     // Con un pedido en curso no se cierra: no se sabría si se hizo.
@@ -48,29 +57,37 @@ export function ConfirmDialog({
       fullWidth
       maxWidth="xs"
     >
-      <DialogTitle id={titleId}>{title}</DialogTitle>
-      <DialogContent>
-        {children}
-        {error !== undefined && (
-          <Alert severity="error" sx={{ mt: 2 }}>
-            {errorMessage(error)}
-          </Alert>
-        )}
-      </DialogContent>
-      <DialogActions sx={{ flexWrap: 'wrap' }}>
-        {/* "Volver" y no "Cancelar", que se confunde con cancelar una orden. */}
-        <Button autoFocus disabled={isLoading} onClick={onClose}>
-          {t.goBack}
-        </Button>
-        <Button
-          variant="contained"
-          color={destructive ? 'error' : 'primary'}
-          disabled={isLoading}
-          onClick={onConfirm}
-        >
-          {confirmLabel}
-        </Button>
-      </DialogActions>
+      <Box
+        component="form"
+        noValidate
+        onSubmit={onSubmit}
+        // Si no entra en la pantalla, se desplaza el contenido y no los botones.
+        sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+      >
+        <DialogTitle id={titleId}>{title}</DialogTitle>
+        <DialogContent>
+          {children}
+          {error !== undefined && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {errorMessage(error)}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ flexWrap: 'wrap' }}>
+          {/* "Volver" y no "Cancelar", que se confunde con cancelar una orden. */}
+          <Button autoFocus={!focusContent} disabled={isLoading} onClick={onClose}>
+            {t.goBack}
+          </Button>
+          <Button
+            type="submit"
+            variant="contained"
+            color={destructive ? 'error' : 'primary'}
+            disabled={isLoading}
+          >
+            {confirmLabel}
+          </Button>
+        </DialogActions>
+      </Box>
     </Dialog>
   );
 }
