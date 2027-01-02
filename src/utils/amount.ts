@@ -1,0 +1,14 @@
+import type { SupportedLanguages } from '../features/ui/uiSlice';
+
+/**
+ * Lee un importe escrito a mano: 0 o más, con coma o punto y hasta 2 decimales.
+ * `1.500` no se acepta: podría ser mil quinientos o uno y medio.
+ */
+export function parseAmount(text: string): number | undefined {
+  const value = text.trim();
+  return /^\d+([.,]\d{1,2})?$/.test(value) ? Number(value.replace(',', '.')) : undefined;
+}
+
+/** El importe como se escribe en un campo, sin símbolo ni separador de miles. */
+export const amountText = (amount: number, language: SupportedLanguages) =>
+  language === 'es' ? String(amount).replace('.', ',') : String(amount);

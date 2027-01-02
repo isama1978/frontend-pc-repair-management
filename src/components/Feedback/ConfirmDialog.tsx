@@ -7,6 +7,8 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import { useErrorMessage } from '../../config/useErrorMessage';
 import { useTranslation } from '../../i18n/useTranslation';
@@ -21,6 +23,10 @@ interface ConfirmDialogProps {
   destructive?: boolean;
   /** Si hay un campo con `autoFocus`. Si no, empieza en "Volver", la opción segura. */
   focusContent?: boolean;
+  /** Para formularios largos: más ancho, y a pantalla completa en celulares. */
+  wide?: boolean;
+  /** Si todavía no hay nada que confirmar. */
+  confirmDisabled?: boolean;
   isLoading?: boolean;
   error?: unknown;
   onConfirm: () => void;
@@ -34,6 +40,8 @@ export function ConfirmDialog({
   confirmLabel,
   destructive = false,
   focusContent = false,
+  wide = false,
+  confirmDisabled = false,
   isLoading = false,
   error,
   onConfirm,
@@ -42,6 +50,7 @@ export function ConfirmDialog({
   const t = useTranslation('common');
   const errorMessage = useErrorMessage();
   const titleId = useId();
+  const isPhone = useMediaQuery(useTheme().breakpoints.down('sm'));
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -55,14 +64,15 @@ export function ConfirmDialog({
       onClose={isLoading ? undefined : onClose}
       aria-labelledby={titleId}
       fullWidth
-      maxWidth="xs"
+      maxWidth={wide ? 'sm' : 'xs'}
+      fullScreen={wide && isPhone}
     >
       <Box
         component="form"
         noValidate
         onSubmit={onSubmit}
         // Si no entra en la pantalla, se desplaza el contenido y no los botones.
-        sx={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+        sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, flexGrow: 1 }}
       >
         <DialogTitle id={titleId}>{title}</DialogTitle>
         <DialogContent>
@@ -82,7 +92,7 @@ export function ConfirmDialog({
             type="submit"
             variant="contained"
             color={destructive ? 'error' : 'primary'}
-            disabled={isLoading}
+            disabled={isLoading || confirmDisabled}
           >
             {confirmLabel}
           </Button>

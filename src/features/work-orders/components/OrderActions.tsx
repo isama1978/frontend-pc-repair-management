@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Alert, Box, Button } from '@mui/material';
 import { useTranslation } from '../../../i18n/useTranslation';
-import { NEXT_STATUSES } from '../domain/orderRules';
+import { canEdit, NEXT_STATUSES } from '../domain/orderRules';
 import type { NextStatus, Order, OrderStatus } from '../types';
 import { ChangeStatusDialog } from './ChangeStatusDialog';
+import { EditOrderDialog } from './EditOrderDialog';
 
 type StatusActions = Partial<Record<OrderStatus, Partial<Record<NextStatus, string>>>>;
 
@@ -11,6 +12,7 @@ type StatusActions = Partial<Record<OrderStatus, Partial<Record<NextStatus, stri
 export function OrderActions({ order }: { order: Order }) {
   const t = useTranslation('orders');
   const [target, setTarget] = useState<NextStatus | null>(null);
+  const [editing, setEditing] = useState(false);
   const [outdated, setOutdated] = useState(false);
 
   const statusActions: StatusActions = t.statusActions;
@@ -24,7 +26,7 @@ export function OrderActions({ order }: { order: Order }) {
           {t.orderOutdated}
         </Alert>
       )}
-      {targets.length > 0 && (
+      {canEdit(order.status) && (
         <Box
           role="group"
           aria-label={t.thActions}
@@ -44,6 +46,14 @@ export function OrderActions({ order }: { order: Order }) {
               {labelOf(to)}
             </Button>
           ))}
+          <Button
+            onClick={() => {
+              setOutdated(false);
+              setEditing(true);
+            }}
+          >
+            {t.editOrder}
+          </Button>
         </Box>
       )}
       {target && (
@@ -54,6 +64,16 @@ export function OrderActions({ order }: { order: Order }) {
           onClose={() => setTarget(null)}
           onOutdated={() => {
             setTarget(null);
+            setOutdated(true);
+          }}
+        />
+      )}
+      {editing && (
+        <EditOrderDialog
+          order={order}
+          onClose={() => setEditing(false)}
+          onOutdated={() => {
+            setEditing(false);
             setOutdated(true);
           }}
         />
