@@ -9,6 +9,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
+import { RowLink } from '../../../components/Page/RowLink';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useFormat } from '../../../utils/useFormat';
 import type { InventoryItem } from '../types';
@@ -42,11 +43,9 @@ function InventoryTable({ items }: { items: InventoryItem[] }) {
       </TableHead>
       <TableBody>
         {items.map((item) => (
-          <TableRow key={item.id}>
+          <TableRow key={item.id} hover sx={{ position: 'relative' }}>
             <TableCell>
-              <Typography component="span" variant="subtitle1">
-                {item.nameKey}
-              </Typography>
+              <RowLink to={`/inventory/${item.id}`}>{item.nameKey}</RowLink>
             </TableCell>
             <TableCell>{item.sku}</TableCell>
             <TableCell sx={{ color: 'text.secondary' }}>
@@ -78,6 +77,7 @@ function StackedInventory({ items }: { items: InventoryItem[] }) {
           component="li"
           key={item.id}
           sx={{
+            position: 'relative',
             display: 'grid',
             gridTemplateColumns: 'minmax(0, 1fr) auto',
             gap: 2,
@@ -87,7 +87,7 @@ function StackedInventory({ items }: { items: InventoryItem[] }) {
           }}
         >
           <Box sx={{ overflowWrap: 'anywhere' }}>
-            <Typography variant="subtitle1">{item.nameKey}</Typography>
+            <RowLink to={`/inventory/${item.id}`}>{item.nameKey}</RowLink>
             <Typography variant="body2" color="textSecondary">
               {[item.sku, item.category].filter(Boolean).join(' · ')}
             </Typography>
