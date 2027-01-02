@@ -344,10 +344,10 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** persona que recibe un equipo, **quiero** registrar un cliente sin salir de la orden **para** no perder lo que estoy haciendo.
 
-- [ ] Una búsqueda sin resultados en "Nueva orden" ofrece crear el cliente (viene de HU-07).
-- [ ] El mismo formulario se usa en "Nueva orden" y en "Clientes". Lo ya buscado, DNI o nombre, aparece cargado.
-- [ ] Nombre, teléfono y DNI son obligatorios. Los opcionales vacíos no se envían como `""`.
-- [ ] `DNI_ALREADY_EXISTS` marca el campo y ofrece usar el cliente existente.
+- [x] Una búsqueda sin resultados en "Nueva orden" ofrece crear el cliente (viene de HU-07).
+- [x] El formulario sirve para "Nueva orden" y para "Clientes", que lo usa desde HU-10. Lo ya buscado, DNI o nombre, aparece cargado.
+- [x] Nombre, teléfono y DNI son obligatorios. Los opcionales vacíos no se envían como `""`.
+- [x] `DNI_ALREADY_EXISTS` marca el campo y ofrece usar el cliente existente.
 
 #### HU-09 · Abrir una orden — M · CU-03
 
@@ -364,6 +364,7 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 **Como** persona del taller, **quiero** buscar clientes **para** ver sus datos de contacto.
 
 - [ ] Listado paginado con nombre, DNI, teléfono y email, con búsqueda por nombre o DNI.
+- [ ] Se puede registrar un cliente con el formulario de HU-08.
 
 #### HU-11 · Ver y editar un cliente — M · CU-04
 
@@ -532,8 +533,8 @@ Una historia está terminada cuando:
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
-| H3 · Recepción y clientes | HU-07 | Hecho |
-| H3 · Recepción y clientes | HU-08, HU-09, HU-10, HU-11 | Pendiente |
+| H3 · Recepción y clientes | HU-07 y HU-08 | Hecho |
+| H3 · Recepción y clientes | HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |

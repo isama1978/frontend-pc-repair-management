@@ -13,6 +13,16 @@ export interface Client {
   notes: string | null;
 }
 
+/** La API rechaza `''` en el correo: un opcional sin dato no se envía. */
+export interface CreateClientRequest {
+  fullname: string;
+  phone: string;
+  dni: string;
+  email?: string;
+  address?: string;
+  notes?: string;
+}
+
 export interface ClientsQuery extends PageQuery {
   /** Parte del nombre. Distingue los acentos. */
   name?: string;

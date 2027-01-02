@@ -106,7 +106,7 @@ export function EditOrderDialog({
       error?.type === 'server'
         ? error.message
         : error?.type === 'too_big' && name in MAX
-          ? t.tooLong(MAX[name as keyof typeof MAX])
+          ? common.tooLong(MAX[name as keyof typeof MAX])
           : invalid;
     return { id: `edit-${name}`, error: !!error, helperText: error ? text : help };
   };
@@ -188,13 +188,13 @@ export function EditOrderDialog({
           />
           <TextField
             {...register('equipmentType')}
-            {...field('equipmentType', t.requiredField)}
+            {...field('equipmentType', common.requiredField)}
             label={t.equipmentType}
             required
           />
           <TextField
             {...register('brand')}
-            {...field('brand', t.requiredField)}
+            {...field('brand', common.requiredField)}
             label={t.brand}
             required
           />

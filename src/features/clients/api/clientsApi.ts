@@ -1,6 +1,6 @@
 import { baseApi } from '../../../services/baseApi';
 import type { Page } from '../../../services/types';
-import type { Client, ClientsQuery } from '../types';
+import type { Client, ClientsQuery, CreateClientRequest } from '../types';
 
 export const clientsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
@@ -13,7 +13,11 @@ export const clientsApi = baseApi.injectEndpoints({
       query: (id) => ({ url: `/clients/${id}` }),
       providesTags: (_result, _error, id) => [{ type: 'Client', id }],
     }),
+    createClient: build.mutation<Client, CreateClientRequest>({
+      query: (data) => ({ url: '/clients', method: 'POST', data }),
+      invalidatesTags: (_result, error) => (error ? [] : [{ type: 'Client', id: 'LIST' }]),
+    }),
   }),
 });
 
-export const { useGetClientsQuery, useGetClientQuery } = clientsApi;
+export const { useGetClientsQuery, useGetClientQuery, useCreateClientMutation } = clientsApi;
