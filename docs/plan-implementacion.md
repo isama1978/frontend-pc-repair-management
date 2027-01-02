@@ -289,11 +289,11 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** técnico, **quiero** registrar el diagnóstico, la mano de obra y la entrega prevista **para** armar el presupuesto.
 
-- [ ] Se pueden editar todos los campos de `UpdateOrderRequest`, también en `LISTO`. Nunca en una orden entregada o cancelada.
-- [ ] Cliente, técnico y falla reportada se muestran, pero no se editan.
-- [ ] Se envían solo los campos que cambiaron, más la nota obligatoria. Vaciar un dato opcional envía `null`.
-- [ ] Sin cambios, no se puede guardar. Al cerrar con cambios, pide confirmación.
-- [ ] La mano de obra admite 0 y hasta 2 decimales. El total se toma de la respuesta, no se calcula en el frontend.
+- [x] Se pueden editar todos los campos de `UpdateOrderRequest`, también en `LISTO`. Nunca en una orden entregada o cancelada.
+- [x] Cliente, técnico y falla reportada se muestran, pero no se editan.
+- [x] Se envían solo los campos que cambiaron, más la nota obligatoria. Vaciar un dato opcional envía `null`.
+- [x] Sin cambios, no se puede guardar. Al cerrar con cambios, pide confirmación.
+- [x] La mano de obra admite 0 y hasta 2 decimales. El total se toma de la respuesta, no se calcula en el frontend.
 
 #### HU-14 · Usar un repuesto — M · CU-08
 
@@ -530,11 +530,11 @@ Una historia está terminada cuando:
 | H0 · Base | Pipeline de CI/CD | Hecho |
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
-| H2 · Trabajo del técnico | HU-12 | Hecho |
-| H2 · Trabajo del técnico | HU-13, HU-14, HU-15, HU-16, HU-17 | Pendiente |
+| H2 · Trabajo del técnico | HU-12 y HU-13 | Hecho |
+| H2 · Trabajo del técnico | HU-14, HU-15, HU-16, HU-17 | Pendiente |
 | H3 · Recepción y clientes | HU-07, HU-08, HU-09, HU-10, HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
 
-Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. El cambio de estado (HU-12) ya es definitivo. Agregar y quitar repuestos todavía es provisorio, hasta HU-14 y HU-15.
+Con HT-04 se adaptaron el ingreso, el listado y el detalle al contrato actual, y con HT-03 pasaron al tema Ciruela. El listado (HU-03) y el detalle (HU-05 y HU-06) ya siguen sus maquetas. El cambio de estado (HU-12) y la edición de datos (HU-13) ya son definitivos. Agregar y quitar repuestos todavía es provisorio, hasta HU-14 y HU-15.
