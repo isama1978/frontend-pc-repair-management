@@ -37,7 +37,7 @@ describe('ingreso correcto', () => {
     const { router } = renderApp(`/orders/${order.id}?desde=correo`);
     expect(router.state.location.pathname).toBe('/login');
     submit();
-    expect(await screen.findByRole('heading', { name: /Orden 128/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dell Latitude 5420' })).toBeInTheDocument();
     expect(router.state.location).toMatchObject({
       pathname: `/orders/${order.id}`,
       search: '?desde=correo',
@@ -49,12 +49,12 @@ describe('ingreso correcto', () => {
     renderApp(`/orders/${order.id}`, tech);
     expect(await screen.findByText(/Tu sesión terminó/)).toBeInTheDocument();
     submit();
-    expect(await screen.findByRole('heading', { name: /Orden 128/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dell Latitude 5420' })).toBeInTheDocument();
   });
 
   it('después de cerrar la sesión, empieza en el inicio', async () => {
     const { router } = renderApp(`/orders/${order.id}`, tech);
-    await screen.findByRole('heading', { name: /Orden 128/ });
+    await screen.findByRole('heading', { name: 'Dell Latitude 5420' });
     fireEvent.click(screen.getByRole('button', { name: /Tu cuenta/ }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
     await screen.findByLabelText(/Correo/);

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material';
 import { useErrorMessage } from '../../config/useErrorMessage';
 import { useTranslation } from '../../i18n/useTranslation';
+import { visuallyHidden } from '../../utils/visuallyHidden';
 
 /** Lo que se usa del resultado de un `useGet…Query`. */
 export interface QueryState<T> {
@@ -20,16 +21,6 @@ interface DataStateProps<T> {
   empty?: ReactNode;
   children: (data: T) => ReactNode;
 }
-
-/** Solo para lectores de pantalla. */
-const visuallyHidden = {
-  position: 'absolute',
-  width: '1px',
-  height: '1px',
-  overflow: 'hidden',
-  clipPath: 'inset(50%)',
-  whiteSpace: 'nowrap',
-} as const;
 
 const defaultSkeleton = Array.from({ length: 5 }, (_, i) => (
   <Skeleton key={i} variant="rectangular" height={56} sx={{ mb: 1 }} />

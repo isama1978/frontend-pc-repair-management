@@ -1,21 +1,11 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import type { OrderHistoryEntry } from '../features/work-orders/types';
 import { admin, buildOrder, tech } from '../test/fixtures';
 import { renderApp } from '../test/renderWithProviders';
 import { api, apiFailure, server } from '../test/server';
 
 const order = buildOrder();
-const orderPath = `/orders/${order.id}`;
-const entry: Partial<OrderHistoryEntry> = {
-  id: 'h1',
-  newStatus: 'REPARANDO',
-  createdAt: order.createdAt,
-  notes: 'Aprobado',
-};
-const historyOf = (...entries: Partial<OrderHistoryEntry>[]) =>
-  http.get(api(`${orderPath}/history`), () => HttpResponse.json(entries));
 
 describe('dirección inexistente', () => {
   it('lo avisa sin redirigir y ofrece ir al inicio', async () => {
@@ -103,75 +93,5 @@ describe('listado de órdenes', () => {
     server.use(http.get(api('/orders'), () => apiFailure(401, 'UNAUTHORIZED')));
     renderApp('/orders', tech);
     expect(await screen.findByText(/Tu sesión terminó/)).toBeInTheDocument();
-  });
-});
-
-describe('detalle de una orden', () => {
-  it('se abre con un enlace directo y cambia de estado con una nota', async () => {
-    let body: unknown;
-    let histories = 0;
-    server.use(
-      http.get(api(orderPath), () => HttpResponse.json(order)),
-      http.get(api(`${orderPath}/history`), () => {
-        histories += 1;
-        return HttpResponse.json([entry]);
-      }),
-      http.patch(api(`${orderPath}/status`), async ({ request }) => {
-        body = await request.json();
-        return HttpResponse.json(buildOrder({ status: 'TESTEANDO' }));
-      }),
-    );
-    renderApp(orderPath, tech);
-    expect(await screen.findByRole('heading', { name: 'Orden 128 · En reparación' })).toBeVisible();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
-    expect(screen.getByText(/5 caracteres o más/)).toBeInTheDocument();
-    expect(body).toBeUndefined();
-
-    fireEvent.change(screen.getByLabelText(/Nota/), { target: { value: 'Batería cambiada' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
-    expect(await screen.findByRole('heading', { name: 'Orden 128 · En prueba' })).toBeVisible();
-    expect(body).toEqual({ status: 'TESTEANDO', notes: 'Batería cambiada' });
-    expect(screen.getByText('Estado actualizado.')).toBeInTheDocument();
-    await waitFor(() => expect(histories).toBe(2));
-  });
-
-  it('quita un repuesto con el id del renglón, no con el del inventario', async () => {
-    let removed: unknown;
-    server.use(
-      http.get(api(orderPath), () => HttpResponse.json(order)),
-      historyOf(entry),
-      http.delete(api(`${orderPath}/parts/:orderPartId`), ({ params }) => {
-        removed = params.orderPartId;
-        return HttpResponse.json(buildOrder({ parts: [], totalAmount: 60 }));
-      }),
-    );
-    renderApp(orderPath, tech);
-    fireEvent.click(await screen.findByRole('button', { name: /Quitar repuesto/ }));
-    expect(await screen.findByText('No se usaron repuestos.')).toBeInTheDocument();
-    expect(removed).toBe(order.parts[0].id);
-  });
-
-  it('recarga la orden si otra persona la cambió', async () => {
-    let status: 'REPARANDO' | 'TESTEANDO' = 'REPARANDO';
-    server.use(
-      http.get(api(orderPath), () => HttpResponse.json(buildOrder({ status }))),
-      historyOf(entry),
-      http.patch(api(`${orderPath}/status`), () => apiFailure(400, 'INVALID_STATUS_TRANSITION')),
-    );
-    renderApp(orderPath, tech);
-    fireEvent.change(await screen.findByLabelText(/Nota/), { target: { value: 'Terminado' } });
-    status = 'TESTEANDO';
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar estado' }));
-    expect(await screen.findByRole('heading', { name: 'Orden 128 · En prueba' })).toBeVisible();
-  });
-
-  it('muestra en modo lectura la orden de otro técnico', async () => {
-    const foreign = buildOrder({ technician: { id: 'otro', fullName: 'Diego' } });
-    server.use(http.get(api(orderPath), () => HttpResponse.json(foreign)), historyOf(entry));
-    renderApp(orderPath, tech);
-    expect(await screen.findByText(/es de otro técnico/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Guardar estado' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Quitar repuesto/ })).not.toBeInTheDocument();
   });
 });

@@ -40,7 +40,7 @@ describe('sesión guardada', () => {
     );
     saveSession(sessionOf(admin));
     renderApp(`/orders/${order.id}`);
-    expect(await screen.findByRole('heading', { name: /Orden 128/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dell Latitude 5420' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: `Tu cuenta: ${admin.fullName}` }));
     expect(screen.getByText('Administrador')).toBeInTheDocument();
   });

@@ -45,8 +45,8 @@ export function AddPartForm({ orderId }: { orderId: string }) {
           {errorMessage(error)}
         </Alert>
       )}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid size={{ xs: 12, sm: 6 }}>
+      <Grid container spacing={2} >
+        <Grid size={{ xs: 12, sm: 5 }}>
           <TextField
             {...register('partId')}
             id="partId"
@@ -65,8 +65,14 @@ export function AddPartForm({ orderId }: { orderId: string }) {
             helperText={errors.quantity && t.invalidQuantity}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 3 }}>
-          <Button type="submit" variant="outlined" fullWidth disabled={isLoading}>
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <Button
+            type="submit"
+            variant="outlined"
+            fullWidth
+            disabled={isLoading}
+            sx={{ px: 1 }}
+          >
             {t.addPartBtn}
           </Button>
         </Grid>
