@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { useAppSelector } from '../../../app/hooks';
@@ -15,8 +16,9 @@ import { OrderHistory } from '../components/OrderHistory';
 import { OrderInfo } from '../components/OrderInfo';
 import { OrderProgress } from '../components/OrderProgress';
 import { OutdatedNotice } from '../components/OutdatedNotice';
+import { RemovePartDialog } from '../components/RemovePartDialog';
 import { canChangeParts, canModifyOrder } from '../domain/orderRules';
-import type { OrderDetail, OrderHistoryEntry } from '../types';
+import type { OrderDetail, OrderHistoryEntry, OrderPart } from '../types';
 
 /** `INVALID_ID`: lo que figura en la dirección ni siquiera es un id. */
 const NOT_FOUND_CODES = ['ORDER_NOT_FOUND', 'INVALID_ID'];
@@ -62,6 +64,8 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
   const common = useTranslation('common');
 
   const [addingPart, setAddingPart] = useState(false);
+  const [partToRemove, setPartToRemove] = useState<OrderPart | null>(null);
+  const addPartButton = useRef<HTMLButtonElement>(null);
   /** Otra persona cambió la orden mientras se la modificaba. */
   const [outdated, setOutdated] = useState(false);
 
@@ -104,9 +108,20 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
           <OrderInfo order={order} />
         </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
-          <OrderAmount order={order} canRemoveParts={partsEnabled} />
+          <OrderAmount
+            order={order}
+            onRemovePart={
+              partsEnabled
+                ? (part) => {
+                    setOutdated(false);
+                    setPartToRemove(part);
+                  }
+                : undefined
+            }
+          />
           {partsEnabled && (
             <Button
+              ref={addPartButton}
               variant="outlined"
               sx={{ justifySelf: 'start' }}
               onClick={() => {
@@ -126,6 +141,23 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
           onClose={() => setAddingPart(false)}
           onOutdated={() => {
             setAddingPart(false);
+            setOutdated(true);
+          }}
+        />
+      )}
+
+      {partsEnabled && partToRemove && (
+        <RemovePartDialog
+          orderId={order.id}
+          part={partToRemove}
+          onClose={() => setPartToRemove(null)}
+          onRemoved={() => {
+            // Su botón se fue con el renglón: el foco sigue en un lugar cercano.
+            flushSync(() => setPartToRemove(null));
+            addPartButton.current?.focus({ preventScroll: true });
+          }}
+          onOutdated={() => {
+            setPartToRemove(null);
             setOutdated(true);
           }}
         />

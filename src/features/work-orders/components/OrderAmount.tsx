@@ -1,5 +1,4 @@
 import {
-  Alert,
   Box,
   IconButton,
   Paper,
@@ -11,45 +10,30 @@ import {
   Typography,
 } from '@mui/material';
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
-import { useNotify } from '../../../components/Feedback/useNotify';
-import { useErrorMessage } from '../../../config/useErrorMessage';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useFormat } from '../../../utils/useFormat';
 import { visuallyHidden } from '../../../utils/visuallyHidden';
-import { useRemoveOrderPartMutation } from '../api/workOrdersApi';
 import { isUnquoted } from '../domain/orderRules';
-import type { OrderDetail } from '../types';
+import type { OrderDetail, OrderPart } from '../types';
 
 interface OrderAmountProps {
   order: OrderDetail;
-  canRemoveParts: boolean;
+  /** Sin esto, los repuestos solo se ven. */
+  onRemovePart?: (part: OrderPart) => void;
 }
 
 /** Repuestos, mano de obra y total. */
-export function OrderAmount({ order, canRemoveParts }: OrderAmountProps) {
+export function OrderAmount({ order, onRemovePart }: OrderAmountProps) {
   const t = useTranslation('orders');
   const common = useTranslation('common');
   const format = useFormat();
-  const errorMessage = useErrorMessage();
-  const notify = useNotify();
-  const showRemove = canRemoveParts && order.parts.length > 0;
-  const [removePart, removal] = useRemoveOrderPartMutation();
-
-  const onRemovePart = async (orderPartId: string) => {
-    const result = await removePart({ id: order.id, orderPartId });
-    if (!result.error) notify(t.partRemoved);
-  };
+  const showRemove = onRemovePart !== undefined && order.parts.length > 0;
 
   return (
     <Paper component="section" sx={{ p: { xs: 2.5, sm: 3.5 } }}>
       <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
         {t.summaryTitle}
       </Typography>
-      {removal.error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {errorMessage(removal.error)}
-        </Alert>
-      )}
 
       <Table
         sx={{
@@ -89,8 +73,7 @@ export function OrderAmount({ order, canRemoveParts }: OrderAmountProps) {
                   <IconButton
                     color="error"
                     aria-label={`${t.removePart}: ${part.partName ?? common.noData}`}
-                    disabled={removal.isLoading}
-                    onClick={() => void onRemovePart(part.id)}
+                    onClick={() => onRemovePart(part)}
                   >
                     <DeleteOutlined fontSize="small" />
                   </IconButton>
