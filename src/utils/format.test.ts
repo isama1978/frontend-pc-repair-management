@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { toInstantRange } from './dayRange';
-import { formatDateTime, formatDay, formatMoney, formatShortDate } from './format';
+import {
+  formatDateTime,
+  formatDay,
+  formatMoney,
+  formatShortDate,
+  formatShortDateTime,
+} from './format';
 
 it('los tests corren con la hora de Argentina', () => {
   expect(new Date('2027-01-15T00:00:00Z').getTimezoneOffset()).toBe(180);
@@ -34,6 +40,7 @@ describe('fechas', () => {
     expect(formatShortDate(`${year}-06-30T15:00:00Z`, 'es')).toBe('30 jun');
     expect(formatShortDate('2020-12-31T02:00:00Z', 'es')).toBe('30 dic 2020');
     expect(formatShortDate('2020-12-31T02:00:00Z', 'en')).toBe('30 Dec 2020');
+    expect(formatShortDateTime(`${year}-07-01T02:05:00Z`, 'es')).toBe('30 jun, 23:05');
   });
 
   it('un momento se muestra en la hora local', () => {

@@ -5,12 +5,12 @@ import { DataState, type QueryState } from '../../../components/Feedback/DataSta
 import { MessagePage } from '../../../components/Feedback/MessagePage';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { isApiError } from '../../../services/apiError';
-import { useFormat } from '../../../utils/useFormat';
 import { useGetOrderHistoryQuery, useGetOrderQuery } from '../api/workOrdersApi';
 import { AddPartForm } from '../components/AddPartForm';
 import { ChangeStatusForm } from '../components/ChangeStatusForm';
 import { OrderAmount } from '../components/OrderAmount';
 import { OrderHeader } from '../components/OrderHeader';
+import { OrderHistory } from '../components/OrderHistory';
 import { OrderInfo } from '../components/OrderInfo';
 import { OrderProgress } from '../components/OrderProgress';
 import { canChangeParts, canModifyOrder, NEXT_STATUSES } from '../domain/orderRules';
@@ -58,7 +58,6 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
   const user = useAppSelector((state) => state.auth.user);
   const t = useTranslation('orders');
   const common = useTranslation('common');
-  const format = useFormat();
 
   const canModify = canModifyOrder(user, order);
   const partsEnabled = canModify && canChangeParts(order.status);
@@ -94,23 +93,7 @@ function OrderDetails({ order, history }: OrderDetailsProps) {
         </Box>
       </Box>
 
-      <section>
-        <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
-          {t.historyTitle}
-        </Typography>
-        <DataState query={history}>
-          {(entries) =>
-            entries.map((entry) => (
-              <Box key={entry.id} sx={{ mb: 2 }}>
-                <Typography variant="caption" color="textSecondary">
-                  {format.dateTime(entry.createdAt)} · {t.status[entry.newStatus]}
-                </Typography>
-                <Typography variant="body2">{entry.notes}</Typography>
-              </Box>
-            ))
-          }
-        </DataState>
-      </section>
+      <OrderHistory query={history} technician={order.technician} />
     </Box>
   );
 }

@@ -38,7 +38,17 @@ export function formatShortDate(date: IsoDate, language: SupportedLanguages): st
   return value.getFullYear() === new Date().getFullYear() ? short : `${short} ${part('year')}`;
 }
 
-/** Para momentos, como el ingreso o un cambio: fecha y hora locales. */
+/** Para el historial: `30 dic, 10:20`, con el año solo si no es el actual. */
+export function formatShortDateTime(date: IsoDate, language: SupportedLanguages): string {
+  const time = new Intl.DateTimeFormat(LOCALES[language], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(date));
+  return `${formatShortDate(date, language)}, ${time}`;
+}
+
+/** Para momentos, como el ingreso o la entrega: fecha y hora locales. */
 export function formatDateTime(date: IsoDate, language: SupportedLanguages): string {
   return new Intl.DateTimeFormat(LOCALES[language], {
     ...DAY,

@@ -11,7 +11,11 @@ export const usersApi = baseApi.injectEndpoints({
       query: (params) => ({ url: '/users', params }),
       providesTags: [{ type: 'User', id: 'LIST' }],
     }),
+    getUser: build.query<User, string>({
+      query: (id) => ({ url: `/users/${id}` }),
+      providesTags: (_result, _error, id) => [{ type: 'User', id }],
+    }),
   }),
 });
 
-export const { useGetUsersQuery } = usersApi;
+export const { useGetUsersQuery, useGetUserQuery } = usersApi;
