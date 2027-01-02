@@ -12,6 +12,8 @@ const es = {
   invalidEmail: 'Ingresá un correo electrónico válido.',
   pagination: 'Páginas',
   range: (from: number, to: number, total: number) => `${from} a ${to} de ${total}`,
+  emptyPage: 'Esta página está vacía.',
+  firstPage: 'Ir a la primera página',
   previousPage: 'Página anterior',
   nextPage: 'Página siguiente',
 };
@@ -30,6 +32,8 @@ const en: typeof es = {
   invalidEmail: 'Enter a valid email address.',
   pagination: 'Pages',
   range: (from, to, total) => `${from} to ${to} of ${total}`,
+  emptyPage: 'This page is empty.',
+  firstPage: 'Go to the first page',
   previousPage: 'Previous page',
   nextPage: 'Next page',
 };

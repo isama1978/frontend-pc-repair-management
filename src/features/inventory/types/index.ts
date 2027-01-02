@@ -30,3 +30,20 @@ export type StockMovementType =
   | 'EGRESO'
   | 'USO_EN_ORDEN'
   | 'DEVOLUCION_DE_ORDEN';
+
+export interface StockMovement {
+  id: string;
+  partId: string;
+  type: StockMovementType;
+  /** Sin signo: lo da el tipo. */
+  quantity: number;
+  stockAfter: number;
+  reason: string | null;
+  user: { id: string; fullName: string } | null;
+  orderId: string | null;
+  createdAt: IsoDate;
+}
+
+export interface MovementsQuery extends PageQuery {
+  partId?: string;
+}

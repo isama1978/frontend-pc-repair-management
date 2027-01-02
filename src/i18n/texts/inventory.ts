@@ -1,6 +1,20 @@
 import type { StockMovementType } from '../../features/inventory/types';
 
 const es = {
+  minStock: 'Avisar desde',
+  updatedAt: 'Última modificación',
+  retiredNotice: 'Retirado del catálogo: no se puede usar en órdenes.',
+  movements: 'Movimientos',
+  noMovements: 'Todavía no tiene movimientos.',
+  date: 'Fecha',
+  movement: 'Movimiento',
+  quantity: 'Cantidad',
+  person: 'Persona',
+  reason: 'Motivo',
+  stockAfter: (stock: number) => `quedaron ${stock}`,
+  notFoundTitle: 'No encontrado',
+  notFoundDescription: 'Este repuesto no existe. Puede que el enlace esté incompleto.',
+  goToInventory: 'Ver el inventario',
   title: 'Inventario',
   name: 'Nombre',
   sku: 'SKU',
@@ -36,6 +50,20 @@ const es = {
 };
 
 const en: typeof es = {
+  minStock: 'Alert from',
+  updatedAt: 'Last change',
+  retiredNotice: 'Retired from the catalog: it cannot be used in orders.',
+  movements: 'Movements',
+  noMovements: 'No movements yet.',
+  date: 'Date',
+  movement: 'Movement',
+  quantity: 'Quantity',
+  person: 'Person',
+  reason: 'Reason',
+  stockAfter: (stock) => `${stock} left`,
+  notFoundTitle: 'Not found',
+  notFoundDescription: 'This part does not exist. The link may be incomplete.',
+  goToInventory: 'View inventory',
   title: 'Inventory',
   name: 'Name',
   sku: 'SKU',

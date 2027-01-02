@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { Box, Typography } from '@mui/material';
 import { useTranslation } from '../../i18n/useTranslation';
 import { freeText } from '../../utils/freeText';
 
 interface FactListProps {
-  facts: [label: string, value: string | null | undefined][];
+  facts: [label: string, value: ReactNode][];
   /** Para `grid-template-columns`. Si falta, dos columnas. */
   columns?: string | Record<string, string>;
 }
