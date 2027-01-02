@@ -1,4 +1,4 @@
-import { Box, ListItemButton, Skeleton, TextField, Typography } from '@mui/material';
+import { Box, Button, ListItemButton, Skeleton, TextField, Typography } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { useClientSearch } from '../api/useClientSearch';
@@ -9,10 +9,12 @@ interface ClientSearchProps {
   text: string;
   onTextChange: (text: string) => void;
   onChoose: (client: Client) => void;
+  /** No está: registrarlo con lo ya escrito. */
+  onCreate: () => void;
 }
 
 /** Busca por nombre o DNI y deja elegir uno. */
-export function ClientSearch({ text, onTextChange, onChoose }: ClientSearchProps) {
+export function ClientSearch({ text, onTextChange, onChoose, onCreate }: ClientSearchProps) {
   const t = useTranslation('clients');
   const { enabled, ...query } = useClientSearch(text);
 
@@ -50,6 +52,10 @@ export function ClientSearch({ text, onTextChange, onChoose }: ClientSearchProps
                   )}
                 </>
               )}
+              {/* También con resultados: pueden ser homónimos. */}
+              <Button variant="outlined" onClick={onCreate} sx={{ mt: 3 }}>
+                {t.create}
+              </Button>
             </Box>
           )}
         </DataState>

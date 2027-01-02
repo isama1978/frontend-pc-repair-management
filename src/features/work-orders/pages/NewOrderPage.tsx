@@ -6,6 +6,7 @@ import { PageHeader } from '../../../components/Page/PageHeader';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { isApiError } from '../../../services/apiError';
 import { useGetClientQuery } from '../../clients/api/clientsApi';
+import { CreateClientForm } from '../../clients/components/CreateClientForm';
 import { ClientSearch, ClientSummary } from '../../clients/components/ClientSearch';
 
 /** `INVALID_ID`: lo que figura en la dirección ni siquiera es un id. */
@@ -25,6 +26,7 @@ export function NewOrderPage() {
   const isMissing =
     !!clientId && isApiError(client.error) && NOT_FOUND_CODES.includes(client.error.code);
   const isChoosing = !clientId || isMissing;
+  const isCreating = isChoosing && params.has('newClient');
 
   // Al elegir desaparece el botón que tenía el foco: sigue en el título del paso nuevo.
   const stepTitle = useRef<HTMLHeadingElement>(null);
@@ -44,7 +46,7 @@ export function NewOrderPage() {
         component="h2"
         sx={{ mb: 2, outline: 'none' }}
       >
-        {isChoosing ? t.clientStep : t.equipmentStep}
+        {isCreating ? t.newClientStep : isChoosing ? t.clientStep : t.equipmentStep}
       </Typography>
 
       {isChoosing ? (
@@ -54,11 +56,21 @@ export function NewOrderPage() {
               {t.clientMissing}
             </Alert>
           )}
-          <ClientSearch
-            text={searchText}
-            onTextChange={setSearchText}
-            onChoose={({ id }) => setParams({ clientId: id })}
-          />
+          {isCreating ? (
+            <CreateClientForm
+              searched={searchText}
+              // Reemplaza al formulario en el historial: "atrás" vuelve a la búsqueda.
+              onDone={({ id }) => setParams({ clientId: id }, { replace: true })}
+              onCancel={() => setParams({}, { replace: true })}
+            />
+          ) : (
+            <ClientSearch
+              text={searchText}
+              onTextChange={setSearchText}
+              onChoose={({ id }) => setParams({ clientId: id })}
+              onCreate={() => setParams({ newClient: '1' })}
+            />
+          )}
         </>
       ) : (
         <DataState

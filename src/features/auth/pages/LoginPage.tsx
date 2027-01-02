@@ -20,6 +20,7 @@ const loginSchema = z.object({
 
 export function LoginPage() {
   const t = useTranslation('login');
+  const common = useTranslation('common');
   const errorMessage = useErrorMessage();
   const location = useLocation();
   const isAuthenticated = useAppSelector((state) => state.auth.accessToken !== null);
@@ -75,7 +76,7 @@ export function LoginPage() {
           required
           margin="normal"
           error={!!errors.email}
-          helperText={errors.email && t.invalidEmail}
+          helperText={errors.email && common.invalidEmail}
         />
         <TextField
           {...register('password')}

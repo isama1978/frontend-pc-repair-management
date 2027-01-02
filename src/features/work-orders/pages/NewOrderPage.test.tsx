@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Client } from '../../clients/types';
 import { buildClient, tech } from '../../../test/fixtures';
 import { renderApp } from '../../../test/renderWithProviders';
@@ -122,4 +122,96 @@ it('si falla la búsqueda, se puede reintentar', async () => {
   fails = false;
   fireEvent.click(retry);
   await waitFor(() => expect(options()).toHaveLength(1));
+});
+
+describe('cliente nuevo', () => {
+  const nueva = buildClient({ id: 'nueva', fullname: 'Nora Nueva', dni: '40111222' });
+  const write = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Crear cliente' }));
+
+  /** Abre el formulario desde una búsqueda. */
+  async function openForm(searched: string) {
+    const { router } = renderApp('/orders/new', tech);
+    search(searched);
+    fireEvent.click(await screen.findByRole('button', { name: 'Crear cliente' }));
+    await screen.findByRole('heading', { name: 'Paso 1 de 2: cliente nuevo' });
+    return router;
+  }
+
+  it('carga lo buscado como nombre, o como DNI si tiene números', async () => {
+    const router = await openForm('Nora Nueva');
+    expect(screen.getByLabelText(/Nombre completo/)).toHaveValue('Nora Nueva');
+    expect(screen.getByLabelText(/DNI/)).toHaveValue('');
+    expect(screen.getByLabelText(/DNI/)).toHaveFocus();
+
+    await act(() => router.navigate(-1));
+    expect(box()).toHaveValue('Nora Nueva');
+    search('40111222');
+    fireEvent.click(await screen.findByRole('button', { name: 'Crear cliente' }));
+    expect(await screen.findByLabelText(/DNI/)).toHaveValue('40111222');
+    expect(screen.getByLabelText(/Nombre completo/)).toHaveValue('');
+  });
+
+  it('crea el cliente y sigue con él, sin enviar los opcionales vacíos', async () => {
+    let body: unknown;
+    server.use(
+      http.post(api('/clients'), async ({ request }) => {
+        body = await request.json();
+        catalog(nueva);
+        return HttpResponse.json(nueva, { status: 201 });
+      }),
+    );
+    const router = await openForm('Nora Nueva');
+    submit();
+    expect(await screen.findAllByText('Es obligatorio.')).toHaveLength(2);
+    write(/Correo/, 'nora@');
+    write(/DNI/, ' 40111222 ');
+    write(/Teléfono/, '11 5555-0199');
+    submit();
+    expect(await screen.findByText(/correo electrónico válido/)).toBeInTheDocument();
+    expect(body).toBeUndefined();
+
+    write(/Correo/, '');
+    write(/Notas/, 'Prefiere WhatsApp');
+    submit();
+    expect(await screen.findByRole('region', { name: 'Cliente' })).toHaveTextContent('Nora Nueva');
+    expect(body).toEqual({
+      fullname: 'Nora Nueva',
+      dni: '40111222',
+      phone: '11 5555-0199',
+      notes: 'Prefiere WhatsApp',
+    });
+    // "Atrás" no vuelve al formulario: crearía otro.
+    await act(() => router.navigate(-1));
+    expect(box()).toBeInTheDocument();
+  });
+
+  it('si el DNI ya existe, marca el campo y ofrece usar ese cliente', async () => {
+    server.use(http.post(api('/clients'), () => apiFailure(409, 'DNI_ALREADY_EXISTS', 'DNI repetido')));
+    await openForm('Klara');
+    write(/DNI/, clara.dni);
+    write(/Teléfono/, '11 5555-0199');
+    submit();
+    expect(await screen.findByText('DNI repetido')).toBeInTheDocument();
+    expect(screen.getByLabelText(/DNI/)).toBeInvalid();
+    const use = await screen.findByRole('button', { name: 'Usar este cliente' });
+    // Al corregir el DNI, la oferta deja de corresponder.
+    write(/DNI/, '999');
+    await waitFor(() => expect(use).not.toBeInTheDocument());
+    write(/DNI/, clara.dni);
+    submit();
+    fireEvent.click(await screen.findByRole('button', { name: 'Usar este cliente' }));
+    expect(await screen.findByRole('region', { name: 'Cliente' })).toHaveTextContent('Clara Gómez');
+  });
+
+  it('si falla por otra causa, conserva lo escrito', async () => {
+    server.use(http.post(api('/clients'), () => apiFailure(500, 'INTERNAL_SERVER_ERROR', 'Falló')));
+    await openForm('Nora Nueva');
+    write(/DNI/, '40111222');
+    write(/Teléfono/, '11 5555-0199');
+    submit();
+    expect(await screen.findByText(/Falló/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Teléfono/)).toHaveValue('11 5555-0199');
+  });
 });
