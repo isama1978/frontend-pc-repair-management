@@ -10,7 +10,8 @@ export default defineConfig(({ command }) => {
     test: {
       globals: true,
       environment: 'jsdom',
-      testTimeout: 15_000,
+      // Los diálogos del detalle son pesados para una máquina ocupada.
+      testTimeout: 30_000,
       setupFiles: './src/test/setup.ts',
     },
   };

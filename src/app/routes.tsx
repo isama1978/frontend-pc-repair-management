@@ -5,6 +5,7 @@ import { ProtectedRoute } from "../components/Layouts/ProtectedRoute";
 import { RequireRole } from "../components/Layouts/RequireRole";
 import { DashboardLayout } from "../components/Layouts/DashboardLayout";
 import { OrdersPage } from "../features/work-orders/pages/OrdersPage";
+import { NewOrderPage } from "../features/work-orders/pages/NewOrderPage";
 import { OrderDetailsPage } from "../features/work-orders/pages/OrderDetailsPage";
 import { UsersPage } from "../features/users/pages/UsersPage";
 
@@ -22,6 +23,10 @@ export const routes: RouteObject[] = [
           {
             path: "/orders",
             element: <OrdersPage />, // <- Cero strings hardcodeados aquí
+          },
+          {
+            path: "/orders/new",
+            element: <NewOrderPage />,
           },
           // Redirección por defecto si entran a la raíz privada "/"
           {

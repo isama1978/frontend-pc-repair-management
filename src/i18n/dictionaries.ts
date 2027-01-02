@@ -1,3 +1,4 @@
+import { clients } from './texts/clients';
 import { common } from './texts/common';
 import { dashboard } from './texts/dashboard';
 import { errors } from './texts/errors';
@@ -9,6 +10,6 @@ import { orders } from './texts/orders';
 import { users } from './texts/users';
 
 /** Un archivo por sección, con sus idiomas juntos. Si falta un texto en un idioma, no compila. */
-export const dictionaries = { common, dashboard, errors, forbidden, inventory, login, notFound, orders, users };
+export const dictionaries = { clients, common, dashboard, errors, forbidden, inventory, login, notFound, orders, users };
 
 export type Section = keyof typeof dictionaries;
