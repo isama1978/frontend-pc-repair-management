@@ -1,4 +1,14 @@
 const es = {
+  title: 'Clientes',
+  newClient: 'Nuevo cliente',
+  thName: 'Nombre',
+  noEmail: 'Sin correo',
+  clearSearch: 'Quitar búsqueda',
+  noClients: 'Todavía no hay clientes.',
+  createFirst: 'Crear el primer cliente',
+  emptyPage: 'Esta página no tiene clientes.',
+  firstPage: 'Ir a la primera página',
+  viewExisting: 'Ver este cliente',
   search: 'Nombre o DNI',
   searchHelp: 'Parte del nombre, o el DNI completo.',
   matches: 'Clientes encontrados',
@@ -20,6 +30,16 @@ const es = {
 };
 
 const en: typeof es = {
+  title: 'Clients',
+  newClient: 'New client',
+  thName: 'Name',
+  noEmail: 'No email',
+  clearSearch: 'Clear search',
+  noClients: 'There are no clients yet.',
+  createFirst: 'Create the first client',
+  emptyPage: 'This page has no clients.',
+  firstPage: 'Go to the first page',
+  viewExisting: 'View this client',
   search: 'Name or ID (DNI)',
   searchHelp: 'Part of the name, or the full ID.',
   matches: 'Clients found',

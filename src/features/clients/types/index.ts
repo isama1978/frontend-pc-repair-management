@@ -23,6 +23,11 @@ export interface CreateClientRequest {
   notes?: string;
 }
 
+/** Una página de la búsqueda por nombre o DNI. Sin texto, todos. */
+export interface ClientSearchQuery extends Required<PageQuery> {
+  search: string;
+}
+
 export interface ClientsQuery extends PageQuery {
   /** Parte del nombre. Distingue los acentos. */
   name?: string;

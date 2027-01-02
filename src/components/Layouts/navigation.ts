@@ -3,7 +3,7 @@ import type { UserRole } from '../../features/auth/types';
 interface NavItem {
   to: string;
   /** Clave del texto en la sección `dashboard`. */
-  label: 'orders' | 'users';
+  label: 'orders' | 'clients' | 'users';
   /** Si falta, la ven todos. La ruta se protege aparte, con `RequireRole`. */
   role?: UserRole;
 }
@@ -11,6 +11,7 @@ interface NavItem {
 /** Cada sección se agrega acá cuando se construye. */
 const NAV_ITEMS: NavItem[] = [
   { to: '/orders', label: 'orders' },
+  { to: '/clients', label: 'clients' },
   { to: '/users', label: 'users', role: 'ADMIN' },
 ];
 

@@ -363,8 +363,8 @@ En todas estas historias, las acciones aparecen solo si las permiten **el estado
 
 **Como** persona del taller, **quiero** buscar clientes **para** ver sus datos de contacto.
 
-- [ ] Listado paginado con nombre, DNI, teléfono y email, con búsqueda por nombre o DNI.
-- [ ] Se puede registrar un cliente con el formulario de HU-08.
+- [x] Listado paginado con nombre, DNI, teléfono y email, con búsqueda por nombre o DNI.
+- [x] Se puede registrar un cliente con el formulario de HU-08.
 
 #### HU-11 · Ver y editar un cliente — M · CU-04
 
@@ -533,8 +533,8 @@ Una historia está terminada cuando:
 | H0 · Base | HT-02, HT-03, HT-05 y HT-06 | Hecho |
 | H1 · Sesión y consulta | HU-01, HU-02, HU-03, HU-04, HU-05 y HU-06 | Hecho |
 | H2 · Trabajo del técnico | HU-12, HU-13, HU-14, HU-15, HU-16 y HU-17 | Hecho |
-| H3 · Recepción y clientes | HU-07, HU-08 y HU-09 | Hecho |
-| H3 · Recepción y clientes | HU-10, HU-11 | Pendiente |
+| H3 · Recepción y clientes | HU-07, HU-08, HU-09 y HU-10 | Hecho |
+| H3 · Recepción y clientes | HU-11 | Pendiente |
 | H4 · Inventario | HU-18, HU-19, HU-20, HU-21, HU-22 | Pendiente |
 | H5 · Usuarios | HU-23, HU-24, HU-25 | Pendiente |
 | H6 · Cierre | HT-07, HT-08 | Pendiente |
