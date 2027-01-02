@@ -1,11 +1,14 @@
 import { useParams } from 'react-router-dom';
-import { Box, Skeleton, Typography } from '@mui/material';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
+import { useAppSelector } from '../../../app/hooks';
 import { DataState } from '../../../components/Feedback/DataState';
 import { MessagePage } from '../../../components/Feedback/MessagePage';
 import { FactList } from '../../../components/Page/FactList';
 import { useTranslation } from '../../../i18n/useTranslation';
+import { useEditMode } from '../../../utils/useEditMode';
 import { useFormat } from '../../../utils/useFormat';
 import { isItemMissing, useGetInventoryItemQuery } from '../api/inventoryApi';
+import { EditPartForm } from '../components/EditPartForm';
 import { PartMovements } from '../components/PartMovements';
 import { StockNotice } from '../components/StockNotice';
 import type { InventoryItem } from '../types';
@@ -26,7 +29,7 @@ export function PartDetailsPage() {
   }
   return (
     <DataState query={{ ...part, data: part.currentData }} skeleton={<PartSkeleton />}>
-      {(data) => <PartDetails part={data} />}
+      {(data) => <PartDetails key={data.id} part={data} />}
     </DataState>
   );
 }
@@ -34,16 +37,41 @@ export function PartDetailsPage() {
 function PartDetails({ part }: { part: InventoryItem }) {
   const t = useTranslation('inventory');
   const format = useFormat();
+  const isAdmin = useAppSelector((state) => state.auth.user?.role === 'ADMIN');
+  const { isEditing, titleRef, openEdit, closeEdit } = useEditMode(isAdmin);
+
+  if (isEditing) {
+    return (
+      <Box sx={{ maxWidth: 640 }}>
+        <Typography variant="h2" component="h1" sx={{ mb: 4 }}>
+          {t.edit}
+        </Typography>
+        <EditPartForm part={part} onDone={closeEdit} onCancel={closeEdit} />
+      </Box>
+    );
+  }
+
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
       <div>
-        <Typography variant="h2" component="h1" sx={{ overflowWrap: 'anywhere' }}>
+        <Typography
+          ref={titleRef}
+          tabIndex={-1}
+          variant="h2"
+          component="h1"
+          sx={{ overflowWrap: 'anywhere', outline: 'none' }}
+        >
           {part.nameKey}
         </Typography>
         {!part.isActive && (
           <Typography variant="lead" color="textSecondary" sx={{ mt: 0.75 }}>
             {t.retiredNotice}
           </Typography>
+        )}
+        {isAdmin && (
+          <Button variant="outlined" onClick={openEdit} sx={{ mt: 3 }}>
+            {t.edit}
+          </Button>
         )}
       </div>
       <FactList

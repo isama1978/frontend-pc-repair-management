@@ -147,7 +147,7 @@ export function EditOrderDialog({
           />
           <TextField
             {...register('laborCost')}
-            {...field('laborCost', t.invalidAmount)}
+            {...field('laborCost', common.invalidAmount)}
             label={t.laborCost}
             required
             autoFocus={focusLabor}

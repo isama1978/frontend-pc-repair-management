@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Box, Button, Skeleton, Typography } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
 import { MessagePage } from '../../../components/Feedback/MessagePage';
 import { FactList } from '../../../components/Page/FactList';
 import { useTranslation } from '../../../i18n/useTranslation';
+import { useEditMode } from '../../../utils/useEditMode';
 import { isClientMissing, useGetClientQuery } from '../api/clientsApi';
 import { ClientOrders } from '../components/ClientOrders';
 import { EditClientForm } from '../components/EditClientForm';
@@ -31,21 +31,10 @@ export function ClientDetailsPage() {
   );
 }
 
-/** La edición queda en la dirección (`?edit=1`): "atrás" la cierra. */
 function ClientDetails({ client }: { client: Client }) {
   const t = useTranslation('clients');
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const isEditing = params.has('edit');
-  const closeEdit = () => setParams({}, { replace: true });
-
-  // Al cerrar la edición desaparece el botón que tenía el foco: sigue en el título.
-  const title = useRef<HTMLHeadingElement>(null);
-  const wasEditing = useRef(isEditing);
-  useEffect(() => {
-    if (wasEditing.current && !isEditing) title.current?.focus();
-    wasEditing.current = isEditing;
-  }, [isEditing]);
+  const { isEditing, titleRef, openEdit, closeEdit } = useEditMode();
 
   if (isEditing) {
     return (
@@ -67,7 +56,7 @@ function ClientDetails({ client }: { client: Client }) {
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 5 }}>
       <div>
         <Typography
-          ref={title}
+          ref={titleRef}
           tabIndex={-1}
           variant="h2"
           component="h1"
@@ -79,7 +68,7 @@ function ClientDetails({ client }: { client: Client }) {
           <Button component={Link} to={`/orders/new?clientId=${client.id}`} variant="contained">
             {t.newOrder}
           </Button>
-          <Button onClick={() => setParams({ edit: '1' })}>{t.edit}</Button>
+          <Button onClick={openEdit}>{t.edit}</Button>
         </Box>
       </div>
       <FactList

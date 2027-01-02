@@ -16,6 +16,18 @@ export interface InventoryItem {
   updatedAt: IsoDate;
 }
 
+export interface CreateInventoryItemRequest {
+  nameKey: string;
+  sku: string;
+  category: string;
+  unitPrice: number;
+  stock: number;
+  minStockAlert?: number;
+}
+
+/** Solo lo que cambia. */
+export type UpdateInventoryItemRequest = Partial<Omit<CreateInventoryItemRequest, 'stock'>>;
+
 export interface InventoryQuery extends PageQuery {
   /** Parte del SKU o del nombre. */
   search?: string;
