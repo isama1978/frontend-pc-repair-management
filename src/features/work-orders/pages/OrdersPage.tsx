@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button } from '@mui/material';
 import { DataState } from '../../../components/Feedback/DataState';
+import { EmptyState } from '../../../components/Feedback/EmptyState';
 import { PageHeader } from '../../../components/Page/PageHeader';
 import { Pagination } from '../../../components/Page/Pagination';
 import { useTranslation } from '../../../i18n/useTranslation';
@@ -48,7 +49,7 @@ export function OrdersPage() {
       <DataState
         query={orders}
         isEmpty={({ items }) => items.length === 0}
-        empty={<EmptyOrders {...emptyState(orders.data?.total ?? 0)} />}
+        empty={<EmptyState {...emptyState(orders.data?.total ?? 0)} />}
       >
         {({ items, page, limit, total }) => (
           <Box aria-busy={orders.isFetching} sx={{ opacity: orders.isFetching ? 0.6 : 1 }}>
@@ -58,33 +59,5 @@ export function OrdersPage() {
         )}
       </DataState>
     </>
-  );
-}
-
-interface EmptyOrdersProps {
-  text: string;
-  label?: string;
-  action?: () => void;
-  /** En lugar de la acción, una pantalla. */
-  to?: string;
-}
-
-function EmptyOrders({ text, label, action, to }: EmptyOrdersProps) {
-  return (
-    <div role="status">
-      <Typography variant="lead" sx={{ mb: 2 }}>
-        {text}
-      </Typography>
-      {to && (
-        <Button component={Link} to={to} variant="outlined">
-          {label}
-        </Button>
-      )}
-      {action && (
-        <Button variant="outlined" onClick={action}>
-          {label}
-        </Button>
-      )}
-    </div>
   );
 }

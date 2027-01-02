@@ -12,6 +12,8 @@ interface CreateClientFormProps {
   /** El cliente nuevo, o el que ya tenía ese DNI. */
   onDone: (client: Client) => void;
   onCancel: () => void;
+  /** Qué se hace con el que ya tenía ese DNI. Si falta, usarlo. */
+  existingLabel?: string;
 }
 
 /** Un nombre no tiene números; un DNI, sí, aunque también pueda llevar letras. */
@@ -21,7 +23,12 @@ const prefill = (searched = ''): Partial<ClientFields> => {
 };
 
 /** Registra un cliente. Si el DNI ya existe, ofrece usar ese. */
-export function CreateClientForm({ searched, onDone, onCancel }: CreateClientFormProps) {
+export function CreateClientForm({
+  searched,
+  onDone,
+  onCancel,
+  existingLabel,
+}: CreateClientFormProps) {
   const t = useTranslation('clients');
   const notify = useNotify();
   const [createClient, { isLoading }] = useCreateClientMutation();
@@ -49,12 +56,18 @@ export function CreateClientForm({ searched, onDone, onCancel }: CreateClientFor
       isSaving={isLoading}
       onSave={onSave}
       onCancel={onCancel}
-      renderTaken={(dni) => <ExistingClient dni={dni} onUse={onDone} />}
+      renderTaken={(dni) => <ExistingClient dni={dni} label={existingLabel ?? t.useExisting} onUse={onDone} />}
     />
   );
 }
 
-function ExistingClient({ dni, onUse }: { dni: string; onUse: (client: Client) => void }) {
+interface ExistingClientProps {
+  dni: string;
+  label: string;
+  onUse: (client: Client) => void;
+}
+
+function ExistingClient({ dni, label, onUse }: ExistingClientProps) {
   const t = useTranslation('clients');
   const { currentData } = useGetClientsQuery({ dni });
   const client = currentData?.items[0];
@@ -64,7 +77,7 @@ function ExistingClient({ dni, onUse }: { dni: string; onUse: (client: Client) =
       <Box sx={{ mb: 1 }}>{t.alreadyExists}</Box>
       <ClientSummary client={client} />
       <Button onClick={() => onUse(client)} sx={{ ml: -1, mt: 0.5 }}>
-        {t.useExisting}
+        {label}
       </Button>
     </Alert>
   );

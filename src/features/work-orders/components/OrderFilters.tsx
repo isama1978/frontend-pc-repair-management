@@ -2,16 +2,14 @@ import { useId, useState, type FormEvent } from 'react';
 import {
   Box,
   Button,
-  IconButton,
-  InputAdornment,
   MenuItem,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
 } from '@mui/material';
-import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import TuneOutlined from '@mui/icons-material/TuneOutlined';
 import { DateField } from '../../../components/Form/DateField';
+import { SearchBox } from '../../../components/Form/SearchBox';
 import { useTranslation } from '../../../i18n/useTranslation';
 import { ORDER_STATUSES } from '../domain/orderRules';
 import type { OrdersView, SearchField, useOrderFilters } from '../pages/useOrderFilters';
@@ -195,24 +193,12 @@ function SearchForm({ field: searchedField, value, onSearch, alignEnd }: SearchF
         <MenuItem value="dni">{t.searchFields.dni}</MenuItem>
         <MenuItem value="serialNumber">{t.searchFields.serialNumber}</MenuItem>
       </TextField>
-      <TextField
+      <SearchBox
         id="search"
         label={t.searchText[field]}
         helperText={t.exactValue}
         value={text}
-        onChange={(event) => setText(event.target.value)}
-        slotProps={{
-          inputLabel: { shrink: true },
-          input: {
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton type="submit" color="inherit" aria-label={t.searchBtn}>
-                  <SearchOutlined fontSize="small" />
-                </IconButton>
-              </InputAdornment>
-            ),
-          },
-        }}
+        onChange={setText}
       />
     </Box>
   );
